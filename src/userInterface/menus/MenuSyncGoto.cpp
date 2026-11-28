@@ -3,12 +3,28 @@
 #include "../UserInterface.h"
 #include "../../catalogs/Catalog.h"
 
+MENU_RESULT UI::menuGotoHome() {
+  bool confirmed = false;
+  if (!display->UserInterfaceInputValueBoolean(&keyPad, L_SG_HOME1 "?", &confirmed) || !confirmed) return MR_CANCEL;
+
+  if (message.show(onStepLx200.Set(":hC#"))) {
+    message.show(L_SG_HOME, L_CMD_SENT, 1000);
+    return MR_QUIT;
+  }
+  return MR_CANCEL;
+}
+
 MENU_RESULT UI::menuSyncGoto(bool sync) {
-  static int current_selection = 1;
+  static int gotoSelection = 1;
+  static int syncSelection = 1;
+  int &current_selection = sync ? syncSelection : gotoSelection;
 
   while (true) {
     // build the list of star/dso catalogs
-    char string_list_gotoL1[60 + cat_mgr.numCatalogs()*10] = "";
+    const char gotoItems[] = L_SG_SOLSYS ">\n" L_SG_USER ">\n" L_SG_FILTERS "\n" L_SG_COORDS "\n" L_SG_SPIRAL "\n" L_SG_LAST "\n" L_SG_HOME;
+    const char syncItems[] = L_SG_SOLSYS ">\n" L_SG_HERE ">";
+    const char *actionItems = sync ? syncItems : gotoItems;
+    char string_list_gotoL1[cat_mgr.numCatalogs()*16 + strlen(actionItems) + 1] = "";
     int  catalog_index[cat_mgr.numCatalogs()];
     int  catalog_index_count = 0;
     char title[16] = "";
@@ -33,8 +49,7 @@ MENU_RESULT UI::menuSyncGoto(bool sync) {
       }
     }
     // add the normal filtering, solarsys, etc. items
-    strcat(string_list_gotoL1,L_SG_SOLSYS ">" "\n");
-    if (sync) strcat(string_list_gotoL1,L_SG_HERE ">"); else strcat(string_list_gotoL1,L_SG_USER ">" "\n" L_SG_FILTERS "\n" L_SG_COORDS "\n" L_SG_SPIRAL "\n" L_SG_LAST "\n" L_SG_HOME);
+    strcat(string_list_gotoL1, actionItems);
 
     int selection = display->UserInterfaceSelectionList(&keyPad, sync ? L_SG_SYNC : L_SG_GOTO, current_selection, string_list_gotoL1);
     if (selection == 0) return MR_CANCEL;
@@ -69,22 +84,13 @@ MENU_RESULT UI::menuSyncGoto(bool sync) {
         onStepLx200.Set(":Q#");
       break;
       case 6:
-        message.show(L_SG_GOTO_LAST, L_SG_TARGET, 2000);
-        onStepLx200.Move2Target();
+        if (message.show(onStepLx200.Move2Target())) {
+          message.show(L_SG_GOTO_LAST, L_SG_TARGET, 1000);
+          return MR_QUIT;
+        }
       break;
       case 7:
-      {
-        bool GotoHome = false;
-        if (display->UserInterfaceInputValueBoolean(&keyPad, L_SG_HOME1 "?", &GotoHome)) {
-          if (GotoHome) {
-            char cmd[5];
-            snprintf(cmd, sizeof(cmd), ":hX#");
-            cmd[2] = sync ? 'F' : 'C';
-            if (onStepLx200.Set(cmd) == CR_VALUE_SET) message.show(sync ? L_SG_HOME2 : L_SG_HOME3, " " L_SG_HOME4, -1);
-            return MR_QUIT;
-          }
-        }
-      }
+        if (menuGotoHome() == MR_QUIT) return MR_QUIT;
       break;
     }
   }
@@ -125,7 +131,7 @@ MENU_RESULT UI::subMenuSyncGoto(char sync, int subMenuNum) {
     if (selection == 0) return MR_CANCEL;
     current_selection[subMenuNum]=selection;
     
-    if (current_selection[subMenuNum] <= cat_mgr.numCatalogs()) {
+    if (current_selection[subMenuNum] <= catalog_index_count) {
       int catalogNum = catalog_index[current_selection[subMenuNum] - 1];
       if ((catalogNum >= 0) && (catalogNum < cat_mgr.numCatalogs())) {
         if (menuCatalog(sync,catalogNum) == MR_QUIT) return MR_QUIT;
@@ -138,11 +144,10 @@ MENU_RESULT UI::menuCatalog(bool sync, int number) {
   cat_mgr.setLat(status.getLat()); cat_mgr.setLstT0(status.getLstT0());
   cat_mgr.select(number);
 
-  char title[20];
-  if (sync) strcpy(title, L_SG_SYNC " "); else strcpy(title, L_SG_GOTO " ");
-  strcat(title, cat_mgr.catalogTitle());
+  char title[48];
   setCatMgrFilters();
-  if (cat_mgr.hasActiveFilter()) strcat(title, " \xa5");
+  snprintf(title, sizeof(title), "%s %s%s", sync ? L_SG_SYNC : L_SG_GOTO,
+           cat_mgr.catalogTitle(), cat_mgr.hasActiveFilter() ? " *" : "");
 
   if (cat_mgr.isInitialized()) {
     if (cat_mgr.setIndex(cat_mgr.getIndex())) {
@@ -178,25 +183,25 @@ MENU_RESULT UI::menuUser(bool sync) {
   static int current_selection_UserCatalog = 1;
   if (current_selection_UserCatalog < 1) current_selection_UserCatalog = 1;
 
-  char string_list_UserCatalogs[240] = "";
+  // Catalog names are at most 11 bytes, including the leading '$'.
+  char string_list_UserCatalogs[15 * sizeof("1234567890") + 1] = "";
 
   // read user catalogs names into a list
   int userCatalog[15];
   int i = 0;
-  char temp[10];
-  char temp1[500];
+  char temp[sizeof(":Lo14#")];
+  char reply[80];
   for (int l=0; l<=14; l++) {
-    strcpy(temp, ":Lo0#"); temp[3] = l + '0';
-    onStepLx200.Set(temp);
-    onStepLx200.Set(":L$#");
-    onStepLx200.Get(":LI#",temp1);
-    
-    int len = strlen(temp1);
-    if (len > 4) temp1[len - 5] = 0;
-    if (temp1[0] == 0) continue;
+    snprintf(temp, sizeof(temp), ":Lo%d#", l);
+    if (onStepLx200.Set(temp) != CR_VALUE_SET || onStepLx200.Set(":L$#") != CR_VALUE_SET ||
+        onStepLx200.GetTrim(":LI#", reply) != CR_VALUE_GET || reply[0] != '$') continue;
 
-    if (l != 0) strcat(string_list_UserCatalogs,"\n");
-    strcat(string_list_UserCatalogs, (char*)(&temp1[1]));
+    char *end = strrchr(reply, ',');
+    if (!end || end <= reply + 1 || end - reply > 11) continue;
+    *end = '\0';
+
+    if (i != 0) strcat(string_list_UserCatalogs,"\n");
+    strcat(string_list_UserCatalogs, reply + 1);
     userCatalog[i++] = l;
   }
 
@@ -209,8 +214,8 @@ MENU_RESULT UI::menuUser(bool sync) {
     if (current_selection_UserCatalog == 0) { current_selection_UserCatalog = last_selection_UserCatalog; return MR_CANCEL; }
 
     // select this user catalog
-    strcpy(temp,":Lo0#"); temp[3] = userCatalog[current_selection_UserCatalog - 1] + '0';
-    onStepLx200.Set(temp);
+    snprintf(temp, sizeof(temp), ":Lo%d#", userCatalog[current_selection_UserCatalog - 1]);
+    if (!message.show(onStepLx200.Set(temp))) continue;
 
     // show the catalog objects
     if (display->UserInterfaceUserCatalog(&keyPad, sync ? L_SG_SYNC_USER_ITEM : L_SG_GOTO_USER_ITEM)) {
@@ -223,26 +228,28 @@ MENU_RESULT UI::menuFilters() {
   static int current_selection = 1;
   current_selection = 1;
   while (true) {
-    char string_list_Filters[200] = L_SG_FILT_RESET;
+    char string_list_Filters[sizeof(L_SG_FILT_RESET "\n" L_SG_FILT_HOR "\n" L_SG_FILT_CON "\n" L_SG_FILT_TYP
+      "\n" L_SG_FILT_MAG "\n" L_SG_FILT_NEAR "\n" L_SG_FILT_VAR_MAX "\n" L_SG_FILT_DBL_MIN "\n" L_SG_FILT_DBL_MAX)
+      + 8 * (sizeof("··") - 1)] = L_SG_FILT_RESET;
     char s[8];
-    if (current_selection_filter_above) strcpy(s, "\xb7"); else strcpy(s, "");
+    if (current_selection_filter_above) strcpy(s, "·"); else strcpy(s, "");
     strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_HOR); strcat(string_list_Filters, s);
-    if (current_selection_filter_con > 1) strcpy(s, "\xb7"); else strcpy(s, "");
+    if (current_selection_filter_con > 1) strcpy(s, "·"); else strcpy(s, "");
     strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_CON); strcat(string_list_Filters, s);
-    if (current_selection_filter_type > 1) strcpy(s, "\xb7"); else strcpy(s, "");
+    if (current_selection_filter_type > 1) strcpy(s, "·"); else strcpy(s, "");
     strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_TYP); strcat(string_list_Filters, s);
-    if (current_selection_filter_byMag > 1) strcpy(s, "\xb7"); else strcpy(s, "");
+    if (current_selection_filter_byMag > 1) strcpy(s, "·"); else strcpy(s, "");
     strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_MAG); strcat(string_list_Filters, s);
-    if (current_selection_filter_nearby > 1) strcpy(s, "\xb7"); else strcpy(s, "");
+    if (current_selection_filter_nearby > 1) strcpy(s, "·"); else strcpy(s, "");
     strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_NEAR); strcat(string_list_Filters, s);
     if (cat_mgr.hasVarStarCatalog()) {
-      if (current_selection_filter_varmax > 1) strcpy(s, "\xb7"); else strcpy(s, "");
+      if (current_selection_filter_varmax > 1) strcpy(s, "·"); else strcpy(s, "");
       strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_VAR_MAX); strcat(string_list_Filters, s);
     }
     if (cat_mgr.hasDblStarCatalog()) {
-      if (current_selection_filter_dblmin > 1) strcpy(s, "\xb7"); else strcpy(s, "");
+      if (current_selection_filter_dblmin > 1) strcpy(s, "·"); else strcpy(s, "");
       strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_DBL_MIN); strcat(string_list_Filters, s);
-      if (current_selection_filter_dblmax > 1) strcpy(s, "\xb7"); else strcpy(s, "");
+      if (current_selection_filter_dblmax > 1) strcpy(s, "·"); else strcpy(s, "");
       strcat(string_list_Filters, "\n"); strcat(string_list_Filters, s); strcat(string_list_Filters, L_SG_FILT_DBL_MAX); strcat(string_list_Filters, s);
     }
     current_selection = display->UserInterfaceSelectionList(&keyPad, L_SG_FILT_ALLOW, current_selection, string_list_Filters);

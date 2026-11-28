@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------------
-// Locale English (default,) ISO ISO639-1 language code "en"
+// Simplified Chinese locale, selected with L_cn.
 #pragma once
 
 // Fonts, see https://github.com/olikraus/u8g2/wiki/fntlistall for the complete list
@@ -19,13 +19,14 @@
 #define L_SETV "设置"
 #define L_ALL "全部"
 #define L_USE "使用"
-#define L_SET_STATE "配置"
+#define L_SET_STATE "设置状态"
 #define L_VALUE "值"
 #define L_WITHIN "不超过"
 #define L_DISABLE "禁用"
 #define L_CANCELED "已取消"
 #define L_CURRENT "当前"
 #define L_FAILED "失败"
+#define L_CMD_SENT "已发送指令"
 #define L_DEGREE "度"
 #define L_ARCSEC "角秒"
 #define L_MICRON_PER_C "um/C"
@@ -37,7 +38,7 @@
 #define L_PLEASE_WAIT "请稍候"
 #define L_CONFIRM "你确定吗"
 #define L_CLEAR "清除"
-#define L_MEMORY "内存"
+#define L_MEMORY "存储"
 #define L_OVERWRITE "覆盖"
 #define L_PASSWORD "密码"
 #define L_DHCP_LINE1 "禁用 DHCP 可能"
@@ -60,37 +61,37 @@
 // --------------------- menu, alignment -------------------
 
 #define L_ALGN_RESUME "恢复校准"
-#define L_ALGN_SHOW_CORR "显示校正"
-#define L_ALGN_CLEAR_CORR "清除校正"
-#define L_ALGN_RESET_HOME "重置原点"
+#define L_ALGN_SHOW_CORR "查看校正量"
+#define L_ALGN_CLEAR_CORR "清除校正量"
+#define L_ALGN_RESET_HOME "重置零位"
 #define L_ALIGNMENT "校准"
 #define L_ALGN_STAR_ALIGN "恒星校准"
-#define L_ALGN_SHOW_MODEL "显示模型"
-#define L_ALGN_CLEAR_MODEL "清除模型"
-#define L_ALGN_RESET_HOME "重置原点"
+#define L_ALGN_SHOW_MODEL "查看校准模型"
+#define L_ALGN_CLEAR_MODEL "清除校准模型"
 
-#define L_ALGN_RESUME0 "重置"
-#define L_ALGN_RESUME1 "移动到原点"
 #define L_ALGN_RESUME2 "日期/时间"
+#define L_ALGN_RESET_WARNING "将清除校准模型"
+#define L_ALGN_REFINE_PA "微调极轴"
+#define L_ALGN_RESULTS "校准结果（角秒）"
 #define L_ALGN_RESUME3 "未设置"
 #define L_ALGN_RESUME4 "导星速率"
 #define L_ALGN_RESUME5 "48倍设置"
 
-#define L_ALGN_REFINE_MSG1 "设置并进行3颗星以上"
-#define L_ALGN_REFINE_MSG2 "的望远镜校准"
-#define L_ALGN_REFINE_MSG3 "移动到北极星/南天极附近的"
-#define L_ALGN_REFINE_MSG4 "明亮恒星，赤纬在50到80"
-#define L_ALGN_REFINE_MSG5 "度范围内，北/南方向"
-#define L_ALGN_REFINE_MSG6 "在下方回答“是”"
-#define L_ALGN_REFINE_MSG7 "使用极轴校准"
-#define L_ALGN_REFINE_MSG8 "调整控制装置，使"
-#define L_ALGN_REFINE_MSG9 "恒星再次居中"
-#define L_ALGN_REFINE_MSG10 "可选地再次校准"
-#define L_ALGN_REFINE_MSG11 "望远镜"
-#define L_ALGN_REFINE_MSG12 "是否细化极轴校准"
-#define L_ALGN_REFINE_MSG13 "再次使用极轴校准控制"
-#define L_ALGN_REFINE_MSG14 "使恒星居中"
-#define L_ALGN_REFINE_MSG15 "使用极轴校准控制"
+#define L_ALGN_REFINE_MSG1 "设置赤道仪后"
+#define L_ALGN_REFINE_MSG2 "用至少三颗星校准"
+#define L_ALGN_REFINE_MSG3 "指向天极附近"
+#define L_ALGN_REFINE_MSG4 "的一颗亮星"
+#define L_ALGN_REFINE_MSG5 "赤纬绝对值"
+#define L_ALGN_REFINE_MSG6 "取50至80度"
+#define L_ALGN_REFINE_MSG7 "确认时选择是"
+#define L_ALGN_REFINE_MSG8 "调节极轴机构"
+#define L_ALGN_REFINE_MSG9 "让恒星再次居中"
+#define L_ALGN_REFINE_MSG10 "完成极轴微调"
+#define L_ALGN_REFINE_MSG11 "之后可重新"
+#define L_ALGN_REFINE_MSG12 "进行恒星校准"
+#define L_ALGN_REFINE_MSG13 "微调极轴？"
+#define L_ALGN_REFINE_MSG14 "调节极轴机构"
+#define L_ALGN_REFINE_MSG15 "让恒星再次居中"
 
 // ----------------------- menu, main ----------------------
 
@@ -104,7 +105,7 @@
 #define L_FKEY_FEATURE_KEYS "功能键"
 
 // 主菜单根目录
-#define L_MM_GOTO "前往"
+#define L_MM_GOTO "指向目标"
 #define L_MM_SYNC "同步"
 #define L_MM_ALIGN "校准"
 #define L_MM_PARKING "停放"
@@ -115,10 +116,10 @@
 
 // 停放菜单
 #define L_PARK "停放"
-#define L_SETPARK "设置停放"
-#define L_UNPARK "取消停放"
+#define L_SETPARK "设定停放位"
+#define L_UNPARK "解除停放"
 #define L_PARKING "停放中"
-#define L_UNPARKING "取消停放中"
+#define L_UNPARKING "正在解除停放"
 
 // 跟踪菜单
 #define L_TRK_START "开始"
@@ -137,22 +138,22 @@
 #define L_TRK_CD "双轴补偿"
 
 // 周期误差校正菜单
-#define L_PEC_PLAY "播放"
+#define L_PEC_PLAY "启用校正"
 #define L_PEC_STOP "停止"
-#define L_PEC_RECORD "记录"
-#define L_PEC_WRITENV "写入非易失存储器"
+#define L_PEC_RECORD "记录误差"
+#define L_PEC_WRITENV "保存校正数据"
 #define L_PEC "周期误差校正"
-#define L_PEC_PLAYING "播放中"
+#define L_PEC_PLAYING "正在校正"
 #define L_PEC_STOPPED "已停止"
 #define L_PEC_RECORDING "记录中"
 
 // ---------------------- menu, mount ----------------------
 
 // 根菜单
-#define L_MOUNT_SPEED "定位速度"
+#define L_MOUNT_SPEED "指向速度"
 #define L_MOUNT_BL "回程间隙"
 #define L_MOUNT_LIMITS "限制"
-#define L_MOUNT_PIER "过镜架侧"
+#define L_MOUNT_PIER "镜筒侧"
 #define L_MOUNT_CONFIG "配置"
 
 #define L_MOUNT_FASTEST "最快"
@@ -160,20 +161,17 @@
 #define L_MOUNT_DEFAULT_SPEED "默认速度"
 #define L_MOUNT_SLOWER "更慢"
 #define L_MOUNT_SLOWEST "最慢"
-#define L_MOUNT_SPEED "定位速度"
 
-#define L_MOUNT_BL "回程间隙"
 #define L_MOUNT_LIMIT_H "地平线"
-#define L_MOUNT_LIMIT_O "头顶"
+#define L_MOUNT_LIMIT_O "天顶"
 #define L_MOUNT_LIMIT_ME "子午线东"
 #define L_MOUNT_LIMIT_MW "子午线西"
 
-#define L_MOUNT_LIMITS "限制"
 #define L_MOUNT_LIMIT_HORIZON "地平线限制"
-#define L_MOUNT_LIMIT_OVERHEAD "头顶限制"
+#define L_MOUNT_LIMIT_OVERHEAD "天顶限制"
 #define L_MOUNT_LIMIT_MERIDIAN_EAST "子午线东限制"
 #define L_MOUNT_LIMIT_MERIDIAN_WEST "子午线西限制"
-#define L_MOUNT_PPS "首选过镜架侧"
+#define L_MOUNT_PPS "首选镜筒侧"
 #define L_PPS_BEST "最佳"
 #define L_PPS_AUTO "自动"
 #define L_PPS_EAST "东"
@@ -197,14 +195,14 @@
 
 // 日期/时间
 #define L_SET_LOCAL_DATE "本地日期"
-#define L_SET_LOCAL_PM "本地时间下午"
-#define L_SET_LOCAL_DST "本地时间夏令时"
+#define L_SET_LOCAL_PM "下午"
+#define L_SET_LOCAL_DST "夏令时"
 
 // 显示屏
 #define L_SET_DISP_OFF "关闭"
 #define L_SET_DISP_CONT "对比度"
-#define L_SET_DISP_DIM_TO "调暗超时"
-#define L_SET_DISP_BLANK_TO "空白超时"
+#define L_SET_DISP_DIM_TO "调暗延时"
+#define L_SET_DISP_BLANK_TO "熄屏延时"
 #define L_DISPLAY "显示屏"
 #define L_SET_DISP_MSG1 "按任意键"
 #define L_SET_DISP_MSG2 "以打开"
@@ -217,10 +215,10 @@
 
 // 子午线翻转
 #define L_SET_MF_AUTO "自动"
-#define L_SET_MF_PAUSE "在原点暂停"
+#define L_SET_MF_PAUSE "在零位暂停"
 #define L_SET_MF "子午线翻转"
 #define L_SET_MF_AF "自动翻转？"
-#define L_SET_MF_PF "暂停翻转？"
+#define L_SET_MF_PF "在零位暂停？"
 
 // 观测地点
 #define L_SET_SITE_SELECT "选择观测地点"
@@ -232,23 +230,23 @@
 #define L_SET_SITE_NUM_TITLE "观测地点编号菜单"
 
 // 旋转器
-#define L_ROT_RET_HOME "返回原点"
-#define L_ROT_AT_HOME "在原点"
-#define L_ROT_DEROT "去旋转"
-#define L_ROT_PA "移动到极轴对齐"
+#define L_ROT_RET_HOME "回零位"
+#define L_ROT_AT_HOME "位于零位"
+#define L_ROT_DEROT "视场消旋"
+#define L_ROT_PA "转到位置角"
 #define L_ROT_REV "反转"
 #define L_ROTATOR "旋转器"
 #define L_ROTATE "旋转"
-#define L_ROT_AT_HOME_ZERO "在原点/零位？"
+#define L_ROT_AT_HOME_ZERO "已在零位？"
 #define L_ROT_REVERSE "反转"
 
 // 调焦器
-#define L_FOC_RET_HOME "返回原点"
-#define L_FOC_AT_HOME  "在原点"
+#define L_FOC_RET_HOME "回零位"
+#define L_FOC_AT_HOME "位于零位"
 #define L_FOCUSER "调焦器"
 #define L_FOCUS "调焦"
 #define L_AUX_FEATURE "辅助功能"
-#define L_FOC_AT_HALF "在中点？"
+#define L_FOC_AT_HALF "已在行程中点？"
 #define L_FOC_TC "温度补偿？"
 #define L_FOC_TC_COEF "温度补偿系数"
 #define L_FOC_TC_DEADBAND "温度补偿死区"
@@ -257,8 +255,8 @@
 #define L_FOC_BL_UNITS "微米"
 
 // 防露加热器
-#define L_AF_DEW_HEATER_ZERO "防露点零，最大功率"
-#define L_AF_DEW_HEATER_SPAN "防露点跨度，0%功率"
+#define L_AF_DEW_HEATER_ZERO "露点差（全功率）"
+#define L_AF_DEW_HEATER_SPAN "温差（零功率）"
 
 // 间隔计时器
 #define L_AF_IV_COUNT "曝光次数"
@@ -270,22 +268,19 @@
 // 根菜单
 #define L_SG_SOLSYS "太阳系"
 #define L_SG_HERE "当前位置"
-#define L_SG_USER "用户"
-#define L_SG_FILTERS "滤镜 \xa5"
+#define L_SG_USER "用户星表"
+#define L_SG_FILTERS "筛选 >"
 #define L_SG_COORDS "坐标"
-#define L_SG_HOME "返回原点"
+#define L_SG_HOME "回零位"
 #define L_SG_SYNC "同步"
-#define L_SG_GOTO "定位"
+#define L_SG_GOTO "指向"
 #define L_SG_SPIRAL "螺旋搜索"
-#define L_SG_LAST "上一个"
-#define L_SG_GOTO_LAST "定位到最后一个"
+#define L_SG_LAST "上次目标"
+#define L_SG_GOTO_LAST "指向上次"
 #define L_SG_TARGET "目标"
 
 // 返回原点或在原点重置
-#define L_SG_HOME1 "返回原点"
-#define L_SG_HOME2 "在原点重置"
-#define L_SG_HOME3 "返回"
-#define L_SG_HOME4 "原点位置"
+#define L_SG_HOME1 "回零位"
 #define L_SG_NO_OBJECT "无目标"
 #define L_SG_NO_INIT "未初始化"
 
@@ -300,18 +295,18 @@
 #define L_SG_NEP "海王星"
 #define L_SG_MOON "月亮"
 #define L_SG_SSOL "同步太阳系"
-#define L_SG_GSOL "定位到太阳系"
+#define L_SG_GSOL "指向太阳系"
 #define L_SG_SOL_WARN1 "指向太阳"
 #define L_SG_SOL_WARN2 "可能会很危险"
-#define L_SG_GSUN "定位到太阳"
+#define L_SG_GSUN "指向太阳"
 
 // 用户目录
-#define L_SG_USER_MSG1 "选择用户目录"
-#define L_SG_USER_MSG2 "没有目录"
-#define L_SG_SYNC_USER "用户同步"
-#define L_SG_GOTO_USER "用户定位"
-#define L_SG_SYNC_USER_ITEM "同步用户项目"
-#define L_SG_GOTO_USER_ITEM "定位到用户项目"
+#define L_SG_USER_MSG1 "选择用户星表"
+#define L_SG_USER_MSG2 "无可用星表"
+#define L_SG_SYNC_USER "同步用户星表"
+#define L_SG_GOTO_USER "指向用户星表"
+#define L_SG_SYNC_USER_ITEM "同步用户目标"
+#define L_SG_GOTO_USER_ITEM "指向用户目标"
 
 // --------------------- menu, filters ---------------------
 
@@ -325,36 +320,36 @@
 #define L_SG_FILT_VAR_MAX "变星最大周期"
 #define L_SG_FILT_DBL_MIN "双星最小间距"
 #define L_SG_FILT_DBL_MAX "双星最大间距"
-#define L_SG_FILT_ALLOW "允许的筛选"
+#define L_SG_FILT_ALLOW "星表筛选"
 #define L_SG_FILT_MSG1 "筛选"
 #define L_SG_FILT_MSG2 "重置"
 #define L_SG_FILT_MSG3 "仅地平线以上"
 #define L_SG_FILTER "筛选"
 
 // 按星座过滤
-#define L_SG_FILT_BY_CON "按星座过滤"
+#define L_SG_FILT_BY_CON "按星座筛选"
 
 // 按类型过滤
-#define L_SG_FILT_BY_TYPE "按类型过滤"
+#define L_SG_FILT_BY_TYPE "按类型筛选"
 
 // 按星等过滤
-#define L_SG_FILT_BY_MAG "按星等过滤"
+#define L_SG_FILT_BY_MAG "按星等筛选"
 
 // 按附近过滤
-#define L_SG_FILT_BY_NEAR "按附近过滤"
+#define L_SG_FILT_BY_NEAR "按距离筛选"
 
 // 按双星最小间距过滤
-#define L_SG_FILT_BY_SEP_MIN "按双星间距过滤"
+#define L_SG_FILT_BY_SEP_MIN "双星最小间距"
 #define L_SG_SEP_MIN_MSG1 "最小间距必须"
 #define L_SG_SEP_MIN_MSG2 "小于最大间距"
 
 // 按双星最大间距过滤
-#define L_SG_FILT_BY_SEP_MAX "按双星间距过滤"
+#define L_SG_FILT_BY_SEP_MAX "双星最大间距"
 #define L_SG_SEP_MAX_MSG1 "最大间距必须"
 #define L_SG_SEP_MAX_MSG2 "大于最小间距"
 
 // 按变星最大周期过滤
-#define L_SG_FILT_BY_PER_MAX "按变星周期过滤"
+#define L_SG_FILT_BY_PER_MAX "变星最大周期"
 
 // ------------------- SmartController.h -----------------------
 #define L_WIFI_SELECT "OnStep连接："
@@ -370,25 +365,24 @@
 #define L_REBOOT "重启"
 #define L_DEVICE "设备"
 #define L_STAR "恒星"
-#define L_ALIGN_MSG1 "选择一颗恒星"
-#define L_ALIGN_MSG2 "从以下列表中"
+#define L_ALIGN_MSG1 "从列表中"
+#define L_ALIGN_MSG2 "选择校准星"
 #define L_ABORTED "已中止"
-#define L_LOST_MSG "丢失"
+#define L_LOST_MSG "已断开"
 #define L_SLEW_MSG1 "移动到目标"
 #define L_SLEW_MSG2 "已取消"
-#define L_FKEY_GUIDE_DN "导星速度减慢"
-#define L_FKEY_GUIDE_UP "导星速度加快"
-#define L_FKEY_PGUIDE_DN "脉冲导星速度减慢"
-#define L_FKEY_PGUIDE_UP "脉冲导星速度加快"
+#define L_FKEY_GUIDE_DN "降低导星速率"
+#define L_FKEY_GUIDE_UP "提高导星速率"
+#define L_FKEY_PGUIDE_DN "降低脉冲导星速率"
+#define L_FKEY_PGUIDE_UP "提高脉冲导星速率"
 #define L_FKEY_LAMP_DN "辅助灯调暗"
 #define L_FKEY_LAMP_UP "辅助灯调亮"
 #define L_FKEY_RETI_DN "十字丝调暗"
 #define L_FKEY_RETI_UP "十字丝调亮"
 #define L_SUCCESS "成功"
 #define L_ADD_STAR "添加恒星"
-#define L_FAILED "失败"
-#define L_SLEWING_TO_STAR "正在移动到恒星"
-#define L_RECENTER_STAR "重新定位恒星"
+#define L_SLEWING_TO_STAR "指向校准星"
+#define L_RECENTER_STAR "校准星居中"
 #define L_SELECT_STAR "选择恒星"
 #define L_CMD_NOTOK_1 "LX200命令"
 #define L_CMD_NOTOK_2 "失败"
@@ -398,26 +392,26 @@
 #define L_CMD_GETVF_2 "失败"
 #define L_CMD_SETTG_1 "设置目标"
 #define L_CMD_SETTG_2 "失败"
-#define L_CMD_OBJSE_1 "未选择目标"
-#define L_CMD_OBJSE_2 "已选择！"
+#define L_CMD_OBJSE_1 "未选择"
+#define L_CMD_OBJSE_2 "任何目标"
 #define L_CMD_TGHOR_1 "目标在"
 #define L_CMD_TGHOR_2 "地平线以下"
 #define L_CMD_TGOVH_1 "目标在"
-#define L_CMD_TGOVH_2 "限制以上"
+#define L_CMD_TGOVH_2 "超出天顶限制"
 #define L_CMD_STNBF_1 "望远镜"
 #define L_CMD_STNBF_2 "处于待机状态"
 #define L_CMD_PARKF_1 "望远镜"
 #define L_CMD_PARKF_2 "已停放"
-#define L_CMD_GOGOF_1 "定位操作已经"
-#define L_CMD_GOGOF_2 "正在进行"
+#define L_CMD_GOGOF_1 "正在指向"
+#define L_CMD_GOGOF_2 "目标"
 #define L_CMD_LIMTF_1 "目标"
 #define L_CMD_LIMTF_2 "超出限制"
 #define L_CMD_HARDF_1 "望远镜"
 #define L_CMD_HARDF_2 "硬件故障"
 #define L_CMD_GOMOF_1 "望远镜"
 #define L_CMD_GOMOF_2 "正在移动"
-#define L_CMD_UNSPF_1 "定位未知"
-#define L_CMD_UNSPF_2 "错误"
+#define L_CMD_UNSPF_1 "指向失败"
+#define L_CMD_UNSPF_2 "原因未知"
 #define L_CMD_ERROR   "错误"
 #define L_CMD_ISAOK_1 "LX200命令"
 #define L_CMD_ISAOK_2 "完成"
@@ -438,6 +432,7 @@
 #define L_CAT_OC "疏散星团"
 #define L_CAT_GC "球状星团"
 #define L_CAT_PN "行星状星云"
+#define L_CAT_DN "暗星云"
 #define L_CAT_SG "螺旋星系"
 #define L_CAT_EG "椭圆星系"
 #define L_CAT_IG "不规则星系"

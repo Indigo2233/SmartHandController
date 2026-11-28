@@ -188,7 +188,7 @@ void UI::poll() {
   // connect/reconnect
   static unsigned long lastConnectedTime = 0;
   if (!status.connected && (long)(millis() - lastConnectedTime) > 2000) {
-    if (!firstConnect) message.show(L_LOST_MSG, L_CONNECTION, 1000);
+    if (!firstConnect) message.show(L_CONNECTION, L_LOST_MSG, 1000);
     connect();
     reconnectionCount++;
   } else lastConnectedTime = millis();
@@ -784,7 +784,7 @@ void UI::updateMainDisplay(u8g2_uint_t page) {
     if (page == 4) {
       u8g2_uint_t y = 36;
 
-      char txt[20];
+      char txt[sizeof(L_SLEWING_TO_STAR L_RECENTER_STAR " 9")] = "";
       if ((status.align - 1) % 3 == 1) snprintf(txt, sizeof(txt), L_SLEWING_TO_STAR " %u", (status.align - 1) / 3 + 1); else
       if ((status.align - 1) % 3 == 2) snprintf(txt, sizeof(txt), L_RECENTER_STAR " %u", (status.align - 1) / 3 + 1);
       display->drawUTF8(0, y, txt);

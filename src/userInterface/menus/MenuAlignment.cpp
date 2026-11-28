@@ -20,9 +20,12 @@ void UI::menuAlignment() {
     bool resetAlign = false;
     bool refinePA = false;
   
-    char string_list_AlignmentL1[200];
+    constexpr char alignActions[] = L_ALGN_SHOW_MODEL "\n" L_ALGN_CLEAR_MODEL "\n" L_ALGN_RESET_HOME;
+    constexpr char activeActions[] = L_ALGN_RESUME "\n" L_ALGN_SHOW_CORR "\n" L_ALGN_CLEAR_CORR "\n" L_ALGN_RESET_HOME;
+    char string_list_AlignmentL1[sizeof(activeActions) + 9 * sizeof("9-" L_ALGN_STAR_ALIGN "\n") +
+                                 sizeof(alignActions) + sizeof("\n" L_ALGN_REFINE_PA)];
     if (alignInProgress) {
-      strcpy(string_list_AlignmentL1,L_ALGN_RESUME "\n" L_ALGN_SHOW_CORR "\n" L_ALGN_CLEAR_CORR "\n" L_ALGN_RESET_HOME);
+      strcpy(string_list_AlignmentL1, activeActions);
       current_selection_L1 = display->UserInterfaceSelectionList(&keyPad, L_ALIGNMENT, current_selection_L1, string_list_AlignmentL1);
       switch (current_selection_L1) {
         case 1:
@@ -37,16 +40,13 @@ void UI::menuAlignment() {
     else
     {
       strcpy(string_list_AlignmentL1, "");
-      char s[20];
+      char s[sizeof("9-" L_ALGN_STAR_ALIGN "\n")];
       for (int i = 1; i <= maxAlignStars; i++) {
         snprintf(s, sizeof(s), "%d-" L_ALGN_STAR_ALIGN "\n",i);
         strcat(string_list_AlignmentL1,s);
       }
-      strcat(string_list_AlignmentL1, L_ALGN_SHOW_MODEL "\n" L_ALGN_CLEAR_MODEL "\n" L_ALGN_RESET_HOME);
-      if (!status.isMountAltAz()) {
-        snprintf(s, sizeof(s), "\nRefine PA");
-        strcat(string_list_AlignmentL1, s);
-      }
+      strcat(string_list_AlignmentL1, alignActions);
+      if (!status.isMountAltAz()) strcat(string_list_AlignmentL1, "\n" L_ALGN_REFINE_PA);
       current_selection_L1 = display->UserInterfaceSelectionList(&keyPad, L_ALIGNMENT, current_selection_L1, string_list_AlignmentL1);
       if (current_selection_L1 <= maxAlignStars) {
         starsForAlign = current_selection_L1;
@@ -60,14 +60,15 @@ void UI::menuAlignment() {
   
     // handle misc. resulting actions
     if (showAlign) {
-      char r2[20] = ""; char r3[20] = ""; char r4[20] = ""; char r5[20] = ""; char r8[20] = "";
+      char r2[80] = ""; char r3[80] = ""; char r4[80] = ""; char r5[80] = ""; char r8[80] = "";
       if ((onStepLx200.GetTrim(":GX02#", r2) == CR_VALUE_GET) && (onStepLx200.GetTrim(":GX03#", r3) == CR_VALUE_GET) && 
           (onStepLx200.GetTrim(":GX04#", r4) == CR_VALUE_GET) && (onStepLx200.GetTrim(":GX05#", r5) == CR_VALUE_GET) && 
           (onStepLx200.GetTrim(":GX08#", r8) == CR_VALUE_GET)) {
-        char s1[20] = ""; strcat(s1, "PE:"); strcat(s1, r2); strcat(s1, ", PZ:"); strcat(s1, r3);
-        char s2[20] = ""; strcat(s2, "DO (cone):"); strcat(s2, r4);
-        char s3[20] = ""; strcat(s3, "PD:"); strcat(s3, r5); strcat(s3, ", TF:"); strcat(s3, r8);
-        message.show("Align results (in \")", s1, s2, s3, -1);
+        char s1[32], s2[32], s3[32];
+        snprintf(s1, sizeof(s1), "PE:%.9s PZ:%.9s", r2, r3);
+        snprintf(s2, sizeof(s2), "DO:%.16s", r4);
+        snprintf(s3, sizeof(s3), "PD:%.9s TF:%.9s", r5, r8);
+        message.show(L_ALGN_RESULTS, s1, s2, s3, -1);
       }
     } else  
     if (clearAlign) {
@@ -77,8 +78,12 @@ void UI::menuAlignment() {
           (onStepLx200.Set(":SX08,0#") == CR_VALUE_SET)) message.show(CR_VALUE_SET,false); else message.show(CR_SET_VALUE_FAILED,false);
     } else
     if (resetAlign) {
-      current_selection_L1 = 0; current_selection_L0 = 0; // Quit Menu
-      if (onStepLx200.Set(":hF#") == CR_VALUE_SET) message.show(L_ALGN_RESUME0, L_ALGN_RESUME1, -1);
+      bool confirmed = false;
+      if (display->UserInterfaceInputValueBoolean(&keyPad, L_ALGN_RESET_HOME "?\n" L_ALGN_RESET_WARNING, &confirmed) && confirmed &&
+          message.show(onStepLx200.Set(":hF#"))) {
+        message.show(L_ALGN_RESET_HOME, L_CMD_SENT, 1000);
+        current_selection_L1 = 0; current_selection_L0 = 0;
+      }
     } else
     if (starsForAlign > 0) {
       // check if date/time is set, if not set it
@@ -98,9 +103,11 @@ void UI::menuAlignment() {
       message.show(L_ALGN_REFINE_MSG7, L_ALGN_REFINE_MSG8, 3500);
       message.show(L_ALGN_REFINE_MSG9, L_ALGN_REFINE_MSG10,4500);
       message.show(L_ALGN_REFINE_MSG11,L_ALGN_REFINE_MSG12,3500);
-      if (display->UserInterfaceInputValueBoolean(&keyPad, L_ALGN_REFINE_MSG13, &refinePA)) {
-        if ((refinePA) && (onStepLx200.Set(":MP#") == CR_VALUE_SET)) message.show(L_ALGN_REFINE_MSG14, L_ALGN_REFINE_MSG15, -1);
-        if (refinePA) { current_selection_L0 = 0; current_selection_L1 = 0; } // Quit Menu
+      refinePA = false;
+      if (display->UserInterfaceInputValueBoolean(&keyPad, L_ALGN_REFINE_MSG13, &refinePA) && refinePA &&
+          message.show(onStepLx200.Move2Target(":MP#"))) {
+        message.show(L_ALGN_REFINE_MSG14, L_ALGN_REFINE_MSG15, -1);
+        current_selection_L0 = 0; current_selection_L1 = 0;
       }
     }
   }

@@ -35,7 +35,7 @@ class CmdLx200 {
     CMD_RESULT GetSite(int &value);
     CMD_RESULT SetSite(int &value);
 
-    CMD_RESULT Move2Target();
+    CMD_RESULT Move2Target(const char* command = ":MS#");
     CMD_RESULT SetTargetRa(int vr1, int vr2, int vr3);
     CMD_RESULT SetTargetDec(char sign, int vd1, int vd2, int vd3);
 

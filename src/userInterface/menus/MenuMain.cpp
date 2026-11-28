@@ -6,7 +6,9 @@ void UI::menuFeatureKey() {
   static unsigned short current_selection_feature_mode = 1;
   unsigned short last_selection_feature_mode = current_selection_feature_mode;
 
-  char string_feature_Modes[240] = L_FKEY_GUIDE_RATE "\n" L_FKEY_PULSE_GUIDE_RATE;
+  char string_feature_Modes[sizeof(L_FKEY_GUIDE_RATE "\n" L_FKEY_PULSE_GUIDE_RATE "\n" L_FKEY_UTILITY_LIGHT
+    "\n" L_FKEY_RETICLE "\n" L_FKEY_ROTATOR) + 6 * sizeof("\n" L_FKEY_FOCUSER " 1") +
+    8 * sizeof(Status::Features::name)] = L_FKEY_GUIDE_RATE "\n" L_FKEY_PULSE_GUIDE_RATE;
 
   int i = 2;
   int j[17] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
@@ -40,7 +42,7 @@ void UI::menuFeatureKey() {
 
   current_selection_feature_mode = display->UserInterfaceSelectionList(&keyPad, L_FKEY_FEATURE_KEYS, current_selection_feature_mode, string_feature_Modes);
 
-  if (last_selection_feature_mode > 0) {
+  if (current_selection_feature_mode > 0) {
     if (current_selection_feature_mode == 1) featureKeyMode = 1; else // guide rate
     if (current_selection_feature_mode == 2) featureKeyMode = 2; else // pulse guide rate
     if (current_selection_feature_mode == j[0]) featureKeyMode = 3; else // util. light
@@ -66,31 +68,22 @@ void UI::menuFeatureKey() {
 
 // Main Menu
 void UI::menuMain() {
+  const bool hasPec = status.isPecEnabled();
+  const char *items = hasPec ?
+    L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_SG_HOME "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_PEC "\n" L_MM_SETTINGS :
+    L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_SG_HOME "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_SETTINGS;
   current_selection_L0 = 1;
   while (current_selection_L0 != 0) {
-    if (status.isPecEnabled()) {
-      const char *string_list_main_UnParkedL0 = L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_PEC "\n" L_MM_SETTINGS;
-      current_selection_L0 = display->UserInterfaceSelectionList(&keyPad, L_MM_MAIN_MENU, current_selection_L0, string_list_main_UnParkedL0);
-      switch (current_selection_L0) {
-        case 1: if (menuSyncGoto(false) == MR_QUIT) return; break;
-        case 2: if (menuSyncGoto(true) == MR_QUIT) return; break;
-        case 3: menuAlignment(); break;
-        case 4: menuParking(); break;
-        case 5: menuTracking(); break;
-        case 6: menuPEC(); break;
-        case 7: menuSettings(); break;
-      }
-    } else {
-      const char *string_list_main_UnParkedL0 = L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_SETTINGS;
-      current_selection_L0 = display->UserInterfaceSelectionList(&keyPad, L_MM_MAIN_MENU, current_selection_L0, string_list_main_UnParkedL0);
-      switch (current_selection_L0) {
-        case 1: if (menuSyncGoto(false) == MR_QUIT) return; break;
-        case 2: if (menuSyncGoto(true) == MR_QUIT) return; break;
-        case 3: menuAlignment(); break;
-        case 4: menuParking(); break;
-        case 5: menuTracking(); break;
-        case 6: menuSettings(); break;
-      }
+    current_selection_L0 = display->UserInterfaceSelectionList(&keyPad, L_MM_MAIN_MENU, current_selection_L0, items);
+    switch (current_selection_L0) {
+      case 1: if (menuSyncGoto(false) == MR_QUIT) return; break;
+      case 2: if (menuSyncGoto(true) == MR_QUIT) return; break;
+      case 3: menuAlignment(); break;
+      case 4: if (menuGotoHome() == MR_QUIT) return; break;
+      case 5: menuParking(); break;
+      case 6: menuTracking(); break;
+      case 7: if (hasPec) menuPEC(); else menuSettings(); break;
+      case 8: menuSettings(); break;
     }
   }
 }

@@ -4,6 +4,10 @@
 
 `Config.h` 中的 `DISPLAY_LANGUAGE` 默认设为 `L_cn`。将它改为 `L_en` 可使用英文界面和英文星表名称。
 
+菜单默认可循环滚动。在末项按 `S` 回到首项，在首项按 `N` 跳到末项。
+
+主菜单和指向目标菜单均可执行回零位。手控器发送 `:hC#`，赤道仪固件负责回零位。校准菜单中的重置零位使用 `:hF#`，确认时会提示清除校准模型。需要在关机后恢复校准模型时，请使用停放和解除停放。停放位置可通过设定停放位修改。
+
 # OnStep Smart Hand Controller
 The SHC adds dedicated hand controller functionality to an OnStep or OnStepX telescope controller. 
 This firmware is designed to run on ESP32 (recommended) or Teensy3.2 or Teensy4.0 hardware.

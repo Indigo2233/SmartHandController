@@ -382,52 +382,30 @@ returns line height
 
 static uint8_t ext_draw_user_catalog_list_line(u8g2_t *u8g2, uint8_t y)
 {
-  u8g2_uint_t x = 0;
-
   u8g2_uint_t line_height = u8g2_GetAscentEx(u8g2) - u8g2_GetDescent(u8g2) + MY_BORDER_SIZE;
 
-  char line1[128];
-  char line2[128];
+  char object[80];
+  if (onStepLx200.GetTrim(":LI#", object) != CR_VALUE_GET || object[0] == '\0' || object[0] == '$') return 0;
+  char* typeCode = strrchr(object, ',');
+  if (!typeCode || typeCode == object) return 0;
+  *typeCode++ = '\0';
 
-  // user object catalog
-  onStepLx200.Get(":LI#",line1);
-
-  bool nextString=false;
-  int j=0;
-  int len=strlen(line1); if (len>15) len=15;
-  for (int i=0; i<len; i++) {
-    if (line1[i]==',') { line1[i]=0; nextString=true; continue; }
-    if (nextString) { if (line1[i]=='#') { line2[j++]=0; break; } line2[j++]=line1[i]; }
+  static const struct { const char* code; const char* label; } objectTypes[] = {
+    {"UNK", L_CAT_UNK}, {"OC", L_CAT_OC}, {"GC", L_CAT_GC}, {"PN", L_CAT_PN},
+    {"DN", L_CAT_DN}, {"SG", L_CAT_SG}, {"EG", L_CAT_EG}, {"IG", L_CAT_IG},
+    {"KNT", L_CAT_KNT}, {"SNR", L_CAT_SNR}, {"GAL", L_CAT_GAL}, {"CN", L_CAT_CN},
+    {"STR", L_CAT_STR}, {"PLA", L_CAT_PLA}, {"CMT", L_CAT_CMT}, {"AST", L_CAT_AST}
+  };
+  const char* typeLabel = L_CAT_UNK;
+  for (const auto &type : objectTypes) {
+    if (strcmp(typeCode, type.code) == 0) {
+      typeLabel = type.label;
+      break;
+    }
   }
 
-  // "UNK",  "OC",  "GC",  "PN",  "DN",  "SG",  "EG",  "IG", "KNT", "SNR", "GAL",  "CN", "STR", "PLA", "CMT", "AST"
-  if (strstr(line2,"UNK")) strcpy(line2,L_CAT_UNK "Unknown"); else
-  if (strstr(line2,"OC"))  strcpy(line2,L_CAT_OC "Open Cluster"); else
-  if (strstr(line2,"GC"))  strcpy(line2,L_CAT_GC "Globular Cluster"); else
-  if (strstr(line2,"PN"))  strcpy(line2,L_CAT_PN "Planetary Nebula"); else
-  if (strstr(line2,"SG"))  strcpy(line2,L_CAT_SG "Spirial Galaxy"); else
-  if (strstr(line2,"EG"))  strcpy(line2,L_CAT_EG "Eliptical Galaxy"); else
-  if (strstr(line2,"IG"))  strcpy(line2,L_CAT_IG "Irregular Galaxy"); else
-  if (strstr(line2,"KNT")) strcpy(line2,L_CAT_KNT "Knot"); else
-  if (strstr(line2,"SNR")) strcpy(line2,L_CAT_SNR "SuperNova Rmnnt"); else
-  if (strstr(line2,"GAL")) strcpy(line2,L_CAT_GAL "Galaxy"); else
-  if (strstr(line2,"CN"))  strcpy(line2,L_CAT_CN "Cluster + Nebula"); else
-  if (strstr(line2,"STR")) strcpy(line2,L_CAT_STR "Star"); else
-  if (strstr(line2,"PLA")) strcpy(line2,L_CAT_PLA "Planet"); else
-  if (strstr(line2,"CMT")) strcpy(line2,L_CAT_CMT "Comet"); else
-  if (strstr(line2,"AST")) strcpy(line2,L_CAT_AST "Asteroid");
-    
-  // null object
-  if ((line1[0]==0) || (line1[0]=='$')) return 0;
-
-  // object name
-  x = 0;
-  u8g2_DrawUTF8(u8g2, x, y, line1);
-
-  // Object type text
-  y += line_height;
-  x = 0;
-  u8g2_DrawUTF8(u8g2, x, y, line2);
+  u8g2_DrawUTF8(u8g2, 0, y, object);
+  u8g2_DrawUTF8(u8g2, 0, y + line_height, typeLabel);
 
   return line_height;
 }

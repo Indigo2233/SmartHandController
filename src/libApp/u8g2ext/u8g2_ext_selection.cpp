@@ -43,44 +43,15 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 selection list with string line
 returns line height
 */
-static u8g2_uint_t u8g2_draw_selection_list_line(u8g2_t *u8g2, u8sl_t *u8sl, u8g2_uint_t y, uint8_t idx, const char *s) U8G2_NOINLINE;
-static u8g2_uint_t u8g2_draw_selection_list_line(u8g2_t *u8g2, u8sl_t *u8sl, u8g2_uint_t y, uint8_t idx, const char *s)
+static void drawSelectionList(u8g2_t *u8g2, const u8sl_t &list, u8g2_uint_t y,
+                              u8g2_uint_t lineHeight, const char *text)
 {
-  u8g2_uint_t yy;
-  uint8_t border_size = 0;
-  uint8_t is_invert = 0;
-
-  u8g2_uint_t line_height = u8g2_GetAscentEx(u8g2) - u8g2_GetDescent(u8g2) + MY_BORDER_SIZE;
-
-  /* calculate offset from display upper border */
-  yy = idx;
-  yy -= u8sl->first_pos;
-  yy *= line_height;
-  yy += y;
-
-  /* check whether this is the current cursor line */
-  if (idx == u8sl->current_pos)
-  {
-    border_size = MY_SELECTION_BORDER_SIZE;
-    is_invert = 1;
-  }
-
-  /* get the line from the array */
-  s = u8x8_GetStringLineStart(idx, s);
-
-  /* draw the line */
-  if (s == NULL)
-    s = "";
-  u8g2_DrawUTF8Line(u8g2, MY_BORDER_SIZE, y, u8g2_GetDisplayWidth(u8g2) - 2 * MY_BORDER_SIZE, s, border_size, is_invert);
-  return line_height;
-}
-
-void u8g2_DrawSelectionList(u8g2_t *u8g2, u8sl_t *u8sl, u8g2_uint_t y, const char *s)
-{
-  uint8_t i;
-  for (i = 0; i < u8sl->visible; i++)
-  {
-    y += u8g2_draw_selection_list_line(u8g2, u8sl, y, i + u8sl->first_pos, s);
+  for (uint8_t i = 0; i < list.visible; i++, y += lineHeight) {
+    uint8_t index = list.first_pos + i;
+    bool selected = index == list.current_pos;
+    const char *line = u8x8_GetStringLineStart(index, text);
+    u8g2_DrawUTF8Line(u8g2, MY_BORDER_SIZE, y, u8g2_GetDisplayWidth(u8g2) - 2 * MY_BORDER_SIZE,
+                      line, 0, selected);
   }
 }
 
@@ -97,71 +68,71 @@ u8g2_SetFontPosBaseline(u8g2);
 
 */
 uint8_t ext_UserInterfaceSelectionList(u8g2_t *u8g2, KeyPad *extPad, const char *title, uint8_t start_pos, const char *sl, bool wrap) {
+  if (!sl || !sl[0]) return 0;
+  uint8_t total = u8x8_GetStringLineCnt(sl);
+  if (total == 0) return 0;
+
   u8g2_SetFont(u8g2, LF_STANDARD);
-  u8sl_t u8sl;
-  u8g2_uint_t yy;
-
-  uint8_t event;
-
-  u8g2_uint_t line_height = u8g2_GetAscentEx(u8g2) - u8g2_GetDescent(u8g2) + MY_BORDER_SIZE;
-
-  uint8_t title_lines = u8x8_GetStringLineCnt(title);
-  uint8_t display_lines;
-
-  if (start_pos > 0) start_pos--;
-
-  if (title_lines > 0)
-  {
-    display_lines = (u8g2_GetDisplayHeight(u8g2) - 3) / line_height;
-    u8sl.visible = display_lines;
-    u8sl.visible -= title_lines;
-  }
-  else
-  {
-    display_lines = u8g2_GetDisplayHeight(u8g2) / line_height;
-    u8sl.visible = display_lines;
-  }
-
-  u8sl.total = u8x8_GetStringLineCnt(sl);
-  u8sl.first_pos = 0;
-  u8sl.current_pos = start_pos;
-
-  if (u8sl.current_pos >= u8sl.total) u8sl.current_pos = u8sl.total - 1;
-  if (u8sl.first_pos + u8sl.visible <= u8sl.current_pos) u8sl.first_pos = u8sl.current_pos - u8sl.visible + 1;
-
+  // Chinese glyphs can extend above the Latin capital height used by default.
+  #if DISPLAY_LANGUAGE == L_cn
+    u8g2_SetFontRefHeightAll(u8g2);
+  #endif
   u8g2_SetFontPosBaseline(u8g2);
+  int fontHeight = u8g2_GetAscent(u8g2) - u8g2_GetDescent(u8g2);
+  int lineHeight = fontHeight + MY_BORDER_SIZE;
+  int displayHeight = u8g2_GetDisplayHeight(u8g2);
+  uint8_t titleLines = title && title[0] ? u8x8_GetStringLineCnt(title) : 0;
+  if (titleLines * lineHeight + 2 + fontHeight > displayHeight) titleLines = 0;
+  int listTop = titleLines ? titleLines * lineHeight + 2 : 0;
+  uint8_t visible = (displayHeight - listTop + MY_BORDER_SIZE) / lineHeight;
+  if (visible > total) visible = total;
+  if (visible == 0) visible = 1;
+  uint8_t selected = start_pos > 0 ? start_pos - 1 : 0;
+  if (selected >= total) selected = total - 1;
+  uint8_t first = selected >= visible ? selected - visible + 1 : 0;
+  u8sl_t list{};
+  list.total = total;
+  list.visible = visible;
+  list.current_pos = selected;
+  list.first_pos = first;
+  uint8_t result = 0;
+  bool done = false;
 
-  for (;;)
+  while (!done)
   {
     u8g2_FirstPage(u8g2);
     do
     {
-      yy = u8g2_GetAscentEx(u8g2);
-      if (title_lines > 0)
-      {
-        yy += u8g2_DrawUTF8Lines(u8g2, 0, yy, u8g2_GetDisplayWidth(u8g2), line_height, title);
-        u8g2_DrawHLine(u8g2, 0, yy - line_height - u8g2_GetDescent(u8g2) + 1 - u8g2_OffsetY, u8g2_GetDisplayWidth(u8g2));
-        yy += 3;
+      if (titleLines > 0) {
+        u8g2_DrawUTF8Lines(u8g2, 0, u8g2_GetAscent(u8g2), u8g2_GetDisplayWidth(u8g2), lineHeight, title);
+        u8g2_DrawHLine(u8g2, 0, listTop - 2, u8g2_GetDisplayWidth(u8g2));
       }
-      u8g2_DrawSelectionList(u8g2, &u8sl, yy, sl);
+      drawSelectionList(u8g2, list, listTop + u8g2_GetAscent(u8g2), lineHeight, sl);
     } while (u8g2_NextPage(u8g2));
 
     #ifdef U8G2_REF_MAN_PIC
-      return 0;
+      break;
     #endif
     for (;;)
     {
-      event = ext_GetMenuEvent(extPad);
-      if (event == U8X8_MSG_GPIO_MENU_NEXT) { return u8sl.current_pos + 1; } else
-      if (event == U8X8_MSG_GPIO_MENU_PREV) { return 0; } else
-      if (event == U8X8_MSG_GPIO_MENU_DOWN || event == MSG_MENU_DOWN_FAST) { 
-        if (!wrap && (u8sl.current_pos+1 >= u8sl.total)) u8sl.current_pos -= 1; 
-        u8sl_Next(&u8sl); break; 
+      uint8_t event = ext_GetMenuEvent(extPad);
+      if (event == U8X8_MSG_GPIO_MENU_NEXT || event == U8X8_MSG_GPIO_MENU_PREV) {
+        if (event == U8X8_MSG_GPIO_MENU_NEXT) result = list.current_pos + 1;
+        done = true;
+        break;
+      }
+      if (event == U8X8_MSG_GPIO_MENU_DOWN || event == MSG_MENU_DOWN_FAST) {
+        if (wrap || list.current_pos + 1 < list.total) u8sl_Next(&list);
+        break;
       } else
       if (event == U8X8_MSG_GPIO_MENU_UP || event == MSG_MENU_UP_FAST) {
-        if (!wrap && (u8sl.current_pos == 0)) u8sl.current_pos += 1;
-        u8sl_Prev(&u8sl); break;
+        if (wrap || list.current_pos > 0) u8sl_Prev(&list);
+        break;
       }
     }
   }
+  #if DISPLAY_LANGUAGE == L_cn
+    u8g2_SetFontRefHeightText(u8g2);
+  #endif
+  return result;
 }

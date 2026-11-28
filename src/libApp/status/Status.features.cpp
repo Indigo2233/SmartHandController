@@ -42,8 +42,7 @@ bool Status::featureScan() {
 
           if (!_featureValid) { featureClearAll(); return false; }
 
-          if (strlen(name_str) > 10) name_str[11] = 0;
-          strcpy(feature[i].name, name_str);
+          snprintf(feature[i].name, sizeof(feature[i].name), "%s", name_str);
           VF("MSG: Aux Feature, name="); VL(feature[i].name);
           if (purpose_str) feature[i].purpose = atoi(purpose_str);
           VF("MSG: Aux Feature, purpose="); VL(feature[i].purpose);

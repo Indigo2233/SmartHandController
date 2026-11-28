@@ -61,39 +61,35 @@ void Message::show(const char* txt1, const char* txt2, const char* txt3, int dur
 
 void Message::show(const char* txt1, const char* txt2, const char* txt3, const char* txt4, int duration) {
   display->setFont(LF_STANDARD);
-  u8g2_uint_t h = 15;
-  u8g2_uint_t x = 0;
-  u8g2_uint_t y = h;
+  #if DISPLAY_LANGUAGE == L_cn
+    display->setFontRefHeightAll();
+  #endif
+  display->setFontPosBaseline();
+  const char *lines[] = {txt1, txt2, txt3, txt4};
+  int lineCount = 0;
+  for (const char* line : lines) {
+    if (line && line[0]) lineCount++;
+  }
+  int fontHeight = display->getAscent() - display->getDescent();
+  int lineHeight = fontHeight + 1;
+  int textHeight = lineCount * lineHeight - 1;
+  int top = (display->getDisplayHeight() - textHeight) / 2;
+  if (top < 0) top = 0;
 
   display->firstPage();
   do {
-    y = h;
-    x = (display->getDisplayWidth() - display->getUTF8Width(txt1)) / 2;
-
-    display->drawUTF8(x, y, txt1);
-
-    y += h;
-    if (txt2 != NULL) {
-      x = 0;
-      display->drawUTF8(x, y, txt2);
-    } else {
-      y -= 7;
-    }
-
-    y += 15;
-    if (txt3 != NULL) {
-      x = 0;
-      display->drawUTF8(x, y, txt3);
-    }
-
-    y += 15;
-    if (txt4 != NULL) {
-      x = 0;
-      display->drawUTF8(x, y, txt4);
+    int y = top + display->getAscent();
+    for (const char* line : lines) {
+      if (!line || !line[0]) continue;
+      u8g2_DrawUTF8Line(display->getU8g2(), 0, y, display->getDisplayWidth(), line, 0, 0);
+      y += lineHeight;
     }
   } while (display->nextPage());
 
   if (duration >= 0) delay(duration); else { keyPad.waitForPress(); keyPad.clearAllPressed(); }
+  #if DISPLAY_LANGUAGE == L_cn
+    display->setFontRefHeightText();
+  #endif
   display->setFont(LF_LARGE);
 }
 

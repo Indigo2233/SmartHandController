@@ -20,7 +20,7 @@ void CmdLx200::SetF(const char* command) {
 
 CMD_RESULT CmdLx200::Set(char* command) {
   char out[80];
-  if (onStep.processCommand(command, out, TIMEOUT_CMD))
+  if (onStep.processCommand(command, out, TIMEOUT_CMD) && strcmp(out, "0") != 0)
     return CR_VALUE_SET;
   else
     return CR_SET_VALUE_FAILED;
@@ -110,10 +110,9 @@ CMD_RESULT CmdLx200::SetSite(int& value) {
   return Set(out);
 }
 
-CMD_RESULT CmdLx200::Move2Target() {
-  char out[20];
-  memset(out, 0, sizeof(out));
-  onStep.processCommand((char *)":MS#", out, TIMEOUT_CMD);
+CMD_RESULT CmdLx200::Move2Target(const char* command) {
+  char out[80];
+  if (!onStep.processCommand(command, out, TIMEOUT_CMD)) return CR_GOTO_ERR_UNSPECIFIED;
   CMD_RESULT response;
 
   int result = (out[0] - '0');

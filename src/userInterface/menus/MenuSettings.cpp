@@ -8,7 +8,9 @@
 void UI::menuSettings() {
   current_selection_L1 = 1;
   while (current_selection_L1 != 0) {
-    char string_list_SettingsL1[150] = "";
+    char string_list_SettingsL1[sizeof(L_SET_DATE_TIME "\n" L_SET_SITE "\n" L_SET_DISPLAY "\n" L_SET_BUZ
+      "\n" L_SET_MERIDIAN_FLIP "\n" L_SET_CONFIG "\n" L_SET_VERSION "\n" L_SET_ROTATOR) +
+      6 * sizeof("\n" L_SET_FOCUSER "1") + 8 * sizeof(Status::Features::name)] = "";
 
     int i = 1;
     int index[23] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
@@ -182,7 +184,7 @@ void UI::menuMeridianFlips() {
     current_selection_L2 = display->UserInterfaceSelectionList(&keyPad, L_SET_MF, current_selection_L2, string_list);
     switch (current_selection_L2) {
       case 1:
-        message.show(onStepLx200.Set(":MN#"),false);
+        message.show(onStepLx200.Move2Target(":MN#"),false);
       break;
       case 2:
         if (display->UserInterfaceInputValueBoolean(&keyPad, L_SET_MF_AF, &autoflip)) {
@@ -191,7 +193,7 @@ void UI::menuMeridianFlips() {
       break;
       case 3:
         if (display->UserInterfaceInputValueBoolean(&keyPad, L_SET_MF_PF, &pause)) {
-          if (pause) message.show(onStepLx200.Set(":SX97,1#"),false); else message.show(onStepLx200.Set(":SX97,0#"),false);
+          if (pause) message.show(onStepLx200.Set(":SX98,1#"),false); else message.show(onStepLx200.Set(":SX98,0#"),false);
         }
       break;
     }
