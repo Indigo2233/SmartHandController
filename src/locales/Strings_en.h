@@ -63,15 +63,12 @@
 #define L_ALGN_RESUME "Resume Align"
 #define L_ALGN_SHOW_CORR "Show Corr"
 #define L_ALGN_CLEAR_CORR "Clear Corr"
-#define L_ALGN_RESET_HOME "Reset Home"
 #define L_ALIGNMENT "Alignment"
 #define L_ALGN_STAR_ALIGN "Star Align"
 #define L_ALGN_SHOW_MODEL "Show Model"
 #define L_ALGN_CLEAR_MODEL "Clear Model"
-#define L_ALGN_RESET_HOME "Reset Home"
 
 #define L_ALGN_RESUME2 "Date/Time"
-#define L_ALGN_RESET_WARNING "Clears align model"
 #define L_ALGN_REFINE_PA "Refine PA"
 #define L_ALGN_RESULTS "Align results (arcsec)"
 #define L_ALGN_RESUME3 "Not Set!"
@@ -114,6 +111,16 @@
 #define L_MM_PEC "PEC"
 #define L_MM_SETTINGS "Settings"
 #define L_MM_MAIN_MENU "Main Menu"
+
+// Home settings
+#define L_HOME_SETTINGS "Home settings"
+#define L_HOME_RESET "Reset home"
+#define L_HOME_POSITION_REQUIRED "Move mount to home"
+#define L_HOME_RESET_WARNING "Clears align model"
+#define L_HOME_STATUS "Home status"
+#define L_HOME_AT_POSITION "At home"
+#define L_HOME_AWAY "Away from home"
+#define L_HOME_STATUS_UNKNOWN "Status unknown"
 	  
 // park menu
 #define L_PARK "Park"
@@ -284,7 +291,6 @@
 #define L_SG_TARGET "Target"
 
 // return home or reset at home
-#define L_SG_HOME1 "Go to Home"
 #define L_SG_NO_OBJECT "No Object"
 #define L_SG_NO_INIT "Not Init'd"
 

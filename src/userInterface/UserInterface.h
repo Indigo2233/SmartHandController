@@ -98,6 +98,7 @@ private:
   MENU_RESULT menuRADec(bool sync);
   
   void menuAlignment();
+  MENU_RESULT menuHome();
   MENU_RESULT menuGotoHome();
   void menuParking();
   void menuPEC();

@@ -63,14 +63,12 @@
 #define L_ALGN_RESUME "恢复校准"
 #define L_ALGN_SHOW_CORR "查看校正量"
 #define L_ALGN_CLEAR_CORR "清除校正量"
-#define L_ALGN_RESET_HOME "重置零位"
 #define L_ALIGNMENT "校准"
 #define L_ALGN_STAR_ALIGN "恒星校准"
 #define L_ALGN_SHOW_MODEL "查看校准模型"
 #define L_ALGN_CLEAR_MODEL "清除校准模型"
 
 #define L_ALGN_RESUME2 "日期/时间"
-#define L_ALGN_RESET_WARNING "将清除校准模型"
 #define L_ALGN_REFINE_PA "微调极轴"
 #define L_ALGN_RESULTS "校准结果（角秒）"
 #define L_ALGN_RESUME3 "未设置"
@@ -113,6 +111,16 @@
 #define L_MM_PEC "周期误差校正"
 #define L_MM_SETTINGS "设置"
 #define L_MM_MAIN_MENU "主菜单"
+
+// Home settings
+#define L_HOME_SETTINGS "零位设置"
+#define L_HOME_RESET "重置零位"
+#define L_HOME_POSITION_REQUIRED "先将赤道仪移至零位"
+#define L_HOME_RESET_WARNING "将清除校准模型"
+#define L_HOME_STATUS "查看零位状态"
+#define L_HOME_AT_POSITION "已在零位"
+#define L_HOME_AWAY "未在零位"
+#define L_HOME_STATUS_UNKNOWN "状态未知"
 
 // 停放菜单
 #define L_PARK "停放"
@@ -280,7 +288,6 @@
 #define L_SG_TARGET "目标"
 
 // 返回原点或在原点重置
-#define L_SG_HOME1 "回零位"
 #define L_SG_NO_OBJECT "无目标"
 #define L_SG_NO_INIT "未初始化"
 

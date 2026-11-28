@@ -3,17 +3,6 @@
 #include "../UserInterface.h"
 #include "../../catalogs/Catalog.h"
 
-MENU_RESULT UI::menuGotoHome() {
-  bool confirmed = false;
-  if (!display->UserInterfaceInputValueBoolean(&keyPad, L_SG_HOME1 "?", &confirmed) || !confirmed) return MR_CANCEL;
-
-  if (message.show(onStepLx200.Set(":hC#"))) {
-    message.show(L_SG_HOME, L_CMD_SENT, 1000);
-    return MR_QUIT;
-  }
-  return MR_CANCEL;
-}
-
 MENU_RESULT UI::menuSyncGoto(bool sync) {
   static int gotoSelection = 1;
   static int syncSelection = 1;

@@ -17,11 +17,10 @@ void UI::menuAlignment() {
     int starsForAlign = 0;
     bool showAlign = false;
     bool clearAlign = false;
-    bool resetAlign = false;
     bool refinePA = false;
   
-    constexpr char alignActions[] = L_ALGN_SHOW_MODEL "\n" L_ALGN_CLEAR_MODEL "\n" L_ALGN_RESET_HOME;
-    constexpr char activeActions[] = L_ALGN_RESUME "\n" L_ALGN_SHOW_CORR "\n" L_ALGN_CLEAR_CORR "\n" L_ALGN_RESET_HOME;
+    constexpr char alignActions[] = L_ALGN_SHOW_MODEL "\n" L_ALGN_CLEAR_MODEL;
+    constexpr char activeActions[] = L_ALGN_RESUME "\n" L_ALGN_SHOW_CORR "\n" L_ALGN_CLEAR_CORR;
     char string_list_AlignmentL1[sizeof(activeActions) + 9 * sizeof("9-" L_ALGN_STAR_ALIGN "\n") +
                                  sizeof(alignActions) + sizeof("\n" L_ALGN_REFINE_PA)];
     if (alignInProgress) {
@@ -34,7 +33,6 @@ void UI::menuAlignment() {
         break;
         case 2: showAlign = true; break;
         case 3: clearAlign = true; break;
-        case 4: resetAlign = true; break;
       }
     } 
     else
@@ -53,8 +51,7 @@ void UI::menuAlignment() {
       } else {
         if (current_selection_L1 == maxAlignStars + 1) showAlign = true;
         if (current_selection_L1 == maxAlignStars + 2) clearAlign = true;
-        if (current_selection_L1 == maxAlignStars + 3) resetAlign = true;
-        if (current_selection_L1 == maxAlignStars + 4) refinePA = true;
+        if (current_selection_L1 == maxAlignStars + 3) refinePA = true;
       }
     }
   
@@ -76,14 +73,6 @@ void UI::menuAlignment() {
           (onStepLx200.Set(":SX04,0#") == CR_VALUE_SET) && (onStepLx200.Set(":SX05,0#") == CR_VALUE_SET) &&
           (onStepLx200.Set(":SX06,0#") == CR_VALUE_SET) && (onStepLx200.Set(":SX07,0#") == CR_VALUE_SET) &&
           (onStepLx200.Set(":SX08,0#") == CR_VALUE_SET)) message.show(CR_VALUE_SET,false); else message.show(CR_SET_VALUE_FAILED,false);
-    } else
-    if (resetAlign) {
-      bool confirmed = false;
-      if (display->UserInterfaceInputValueBoolean(&keyPad, L_ALGN_RESET_HOME "?\n" L_ALGN_RESET_WARNING, &confirmed) && confirmed &&
-          message.show(onStepLx200.Set(":hF#"))) {
-        message.show(L_ALGN_RESET_HOME, L_CMD_SENT, 1000);
-        current_selection_L1 = 0; current_selection_L0 = 0;
-      }
     } else
     if (starsForAlign > 0) {
       // check if date/time is set, if not set it

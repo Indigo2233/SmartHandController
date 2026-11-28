@@ -67,15 +67,12 @@
 #define L_ALGN_RESUME "Reia Aliniere"
 #define L_ALGN_SHOW_CORR "Arata Cor"
 #define L_ALGN_CLEAR_CORR "Sterge Cor"
-#define L_ALGN_RESET_HOME "Reset Origine"
 #define L_ALIGNMENT "Aliniere"
 #define L_ALGN_STAR_ALIGN "Aliniere Stea"
 #define L_ALGN_SHOW_MODEL "Arata Model"
 #define L_ALGN_CLEAR_MODEL "Sterge Model"
-#define L_ALGN_RESET_HOME "Reset Origine"
 
 #define L_ALGN_RESUME2 "Data/Ora"
-#define L_ALGN_RESET_WARNING "Sterge alinierea"
 #define L_ALGN_REFINE_PA "Rafinare PA"
 #define L_ALGN_RESULTS "Aliniere (sec arc)"
 #define L_ALGN_RESUME3 "Nesetate!"
@@ -118,6 +115,16 @@
 #define L_MM_PEC "PEC"
 #define L_MM_SETTINGS "Setari"
 #define L_MM_MAIN_MENU "Meniu Principal"
+
+// Home settings
+#define L_HOME_SETTINGS "Setari origine"
+#define L_HOME_RESET "Reset origine"
+#define L_HOME_POSITION_REQUIRED "Mutati la origine"
+#define L_HOME_RESET_WARNING "Sterge alinierea"
+#define L_HOME_STATUS "Stare origine"
+#define L_HOME_AT_POSITION "La origine"
+#define L_HOME_AWAY "In afara originii"
+#define L_HOME_STATUS_UNKNOWN "Stare necunoscuta"
 
 // park menu
 #define L_PARK "Parc."
@@ -288,7 +295,6 @@
 #define L_SG_TARGET "Tinta"
 
 // return home or reset at home
-#define L_SG_HOME1 "Mergi la Origine"
 #define L_SG_NO_OBJECT "Fara Obiect"
 #define L_SG_NO_INIT "Neinitiat"
 

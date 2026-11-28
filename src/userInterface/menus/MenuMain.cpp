@@ -70,8 +70,8 @@ void UI::menuFeatureKey() {
 void UI::menuMain() {
   const bool hasPec = status.isPecEnabled();
   const char *items = hasPec ?
-    L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_SG_HOME "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_PEC "\n" L_MM_SETTINGS :
-    L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_SG_HOME "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_SETTINGS;
+    L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_HOME_SETTINGS "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_PEC "\n" L_MM_SETTINGS :
+    L_MM_GOTO "\n" L_MM_SYNC "\n" L_MM_ALIGN "\n" L_HOME_SETTINGS "\n" L_MM_PARKING "\n" L_MM_TRACKING "\n" L_MM_SETTINGS;
   current_selection_L0 = 1;
   while (current_selection_L0 != 0) {
     current_selection_L0 = display->UserInterfaceSelectionList(&keyPad, L_MM_MAIN_MENU, current_selection_L0, items);
@@ -79,13 +79,54 @@ void UI::menuMain() {
       case 1: if (menuSyncGoto(false) == MR_QUIT) return; break;
       case 2: if (menuSyncGoto(true) == MR_QUIT) return; break;
       case 3: menuAlignment(); break;
-      case 4: if (menuGotoHome() == MR_QUIT) return; break;
+      case 4: if (menuHome() == MR_QUIT) return; break;
       case 5: menuParking(); break;
       case 6: menuTracking(); break;
       case 7: if (hasPec) menuPEC(); else menuSettings(); break;
       case 8: menuSettings(); break;
     }
   }
+}
+
+MENU_RESULT UI::menuHome() {
+  const char *items = L_SG_HOME "\n" L_HOME_RESET "\n" L_HOME_STATUS;
+  uint8_t selection = 1;
+  while ((selection = display->UserInterfaceSelectionList(&keyPad, L_HOME_SETTINGS, selection, items)) != 0) {
+    switch (selection) {
+      case 1:
+        if (menuGotoHome() == MR_QUIT) return MR_QUIT;
+        break;
+      case 2: {
+        bool confirmed = false;
+        if (display->UserInterfaceInputValueBoolean(&keyPad, L_HOME_RESET "?\n" L_HOME_POSITION_REQUIRED "\n" L_HOME_RESET_WARNING, &confirmed) && confirmed &&
+            message.show(onStepLx200.Set(":hF#"))) {
+          message.show(L_HOME_RESET, L_CMD_SENT, 1000);
+          return MR_QUIT;
+        }
+        break;
+      }
+      case 3:
+        status.updateTel(true);
+        if (!status.hasTelStatus || strlen(status.TelStatus) < 4) {
+          message.show(L_HOME_STATUS, L_HOME_STATUS_UNKNOWN, -1);
+        } else {
+          message.show(L_HOME_STATUS, status.atHome() ? L_HOME_AT_POSITION : L_HOME_AWAY, -1);
+        }
+        break;
+    }
+  }
+  return MR_CANCEL;
+}
+
+MENU_RESULT UI::menuGotoHome() {
+  bool confirmed = false;
+  if (!display->UserInterfaceInputValueBoolean(&keyPad, L_SG_HOME "?", &confirmed) || !confirmed) return MR_CANCEL;
+
+  if (message.show(onStepLx200.Set(":hC#"))) {
+    message.show(L_SG_HOME, L_CMD_SENT, 1000);
+    return MR_QUIT;
+  }
+  return MR_CANCEL;
 }
 
 // Parking Menu
