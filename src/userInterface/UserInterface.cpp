@@ -540,18 +540,24 @@ void UI::updateMainDisplay(u8g2_uint_t page) {
     if (status.hasTelStatus) { 
 
       // update guide rate (if available)
-      if (status.getGuideRate() >= 0) {
-        char string_Speed[][8] = {"¼x","½x","1x","2x","4x","8x","20x","48x","½Mx","Max"};
-        char string_PSpeed[][6] = {" ¼x"," ½x"," 1x"};
-        int gr = status.getGuideRate();
+      int gr = status.getGuideRate();
+      if (gr >= 0 && gr <= 9) {
+        #if DISPLAY_LANGUAGE == L_cn
+          const char* const guideRates[] = {"1/4x","1/2x","1x","2x","4x","8x","20x","48x","1/2Mx","Max"};
+        #else
+          const char* const guideRates[] = {"¼x","½x","1x","2x","4x","8x","20x","48x","½Mx","Max"};
+        #endif
         activeGuideRate = gr + 1;
         int pgr = status.getPulseGuideRate();
-        if (pgr != gr && pgr >= 0 && pgr < 3) strcat(string_Speed[gr], string_PSpeed[pgr]); 
-        if (gr >= 0 && gr <= 9) {
-          display->setFont(LF_STANDARD);
-          display->drawUTF8(0, icon_height - 2, string_Speed[gr]);
-          display->setFont(LF_LARGE);
+        char rateLabel[sizeof("1/2Mx 1/4x")];
+        if (pgr != gr && pgr >= 0 && pgr < 3) {
+          snprintf(rateLabel, sizeof(rateLabel), "%s %s", guideRates[gr], guideRates[pgr]);
+        } else {
+          snprintf(rateLabel, sizeof(rateLabel), "%s", guideRates[gr]);
         }
+        display->setFont(LF_STANDARD);
+        display->drawUTF8(0, icon_height - 2, rateLabel);
+        display->setFont(LF_LARGE);
       }
 
       Status::ParkState curP = status.getParkState();

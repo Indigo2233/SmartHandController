@@ -45,6 +45,32 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 enum CATALOG_DISPLAY_MODES {DM_INFO, DM_EQ_COORDS, DM_HOR_COORDS};
 
+#if DISPLAY_LANGUAGE == L_cn
+// WenQuanYi Bitmap Song 0.9.9.8, copyright 2004-2010 WenQuanYi Project
+// Board of Trustees and Qianqian Fang, GPL v2 with font embedding exception.
+// bdfconv -f 1 -m 22263,26835 -n catalogExtraGlyphs wenquanyi_9pt.bdf
+// Source: https://github.com/olikraus/u8g2/blob/2.36.19/tools/font/bdf/wenquanyi_9pt.bdf
+// The GB2312 font lacks 囷 and 棓, which occur in traditional star names.
+static const uint8_t catalogExtraGlyphs[] U8G2_FONT_SECTION("catalogExtraGlyphs") =
+  "\2\0\3\2\4\4\2\1\5\13\13\0\377\10\376\12\377\0\0\0\0\0\2\0\0\0\4\377\377V\367\30"
+  "\272\343xP#e\310\264p\270h&%RJ\311\24\16\357H\0h\323\34\273\342\312\342\60\33\16R"
+  "-\322\222l\31\206\244\234D\203\26e\245A\213\262\4\0";
+
+static void drawChineseStarName(u8g2_t *u8g2, u8g2_uint_t x, u8g2_uint_t y, const char *name)
+{
+  const uint8_t *font = u8g2->font;
+  u8x8_t *u8x8 = u8g2_GetU8x8(u8g2);
+  u8x8_utf8_init(u8x8);
+  for (; *name; ++name) {
+    uint16_t glyph = u8x8_utf8_next(u8x8, static_cast<uint8_t>(*name));
+    if (glyph == 0xfffe) continue;
+    u8g2_SetFont(u8g2, glyph == u'囷' || glyph == u'棓' ? catalogExtraGlyphs : font);
+    x += u8g2_DrawGlyph(u8g2, x, y, glyph);
+  }
+  u8g2_SetFont(u8g2, font);
+}
+#endif
+
 /*
 selection list with string line
 returns line height
@@ -164,7 +190,11 @@ static uint8_t ext_draw_catalog_list_line(u8g2_t *u8g2, uint8_t y, CATALOG_DISPL
     if (displayMode==DM_INFO) {
       y += line_height;
       // Name or note string
-      u8g2_DrawUTF8(u8g2, x, y, cat_mgr.objectNameStr());
+      #if DISPLAY_LANGUAGE == L_cn
+        drawChineseStarName(u8g2, x, y, cat_mgr.objectNameStr());
+      #else
+        u8g2_DrawUTF8(u8g2, x, y, cat_mgr.objectNameStr());
+      #endif
 
       // line 3
       x = 0;

@@ -5,6 +5,45 @@
 #define NUM_MESSIER 109
 
 const char *Cat_Messier_Names=
+#if DISPLAY_LANGUAGE == L_cn
+"蟹状星云;"
+"蝴蝶星团;"
+"托勒密星团;"
+"礁湖星云;"
+"野鸭星团;"
+"武仙座球状星团;"
+"飞马座大星团;"
+"鹰状星云;"
+"欧米茄星云;"
+"三叶星云;"
+"人马座星团;"
+"人马座星云;"
+"哑铃星云;"
+"仙女座星系;"
+"三角座星系;"
+"风车星团;"
+"海星星团;"
+"温内克4;"
+"猎户座星云;"
+"德梅朗星云;"
+"蜂巢星团;"
+"昴宿星团;"
+"涡状星系;"
+"环状星云;"
+"向日葵星系;"
+"黑眼星系;"
+"狮子座三胞胎星系;"
+"汉堡包星云;"
+"小哑铃星云;"
+"鲸鱼座A;"
+"波德星系;"
+"雪茄星系;"
+"南风车星系;"
+"室女座A;"
+"猫头鹰星云;"
+"风车星系;"
+"宽边帽星系";
+#else
 "Crab Nebula;"
 "Butterfly Clstr;"
 "Ptolemy Clstr;"
@@ -42,6 +81,7 @@ const char *Cat_Messier_Names=
 "Owl Nebula;"
 "Pinwheel Gxy;"
 "Sombrero Gxy";
+#endif
 
 const char *Cat_Messier_SubId=
 " N1952;"

@@ -1,3 +1,9 @@
+# OnStep Smart Hand Controller 简体中文版
+
+本项目将 OnStep 手控器的简体中文界面和亮星、梅西耶、考德威尔星表的中文名称移植到新版固件。中文星表名称适用于 ESP32、Teensy 4.0 和 Teensy 4.1 使用的完整星表。
+
+`Config.h` 中的 `DISPLAY_LANGUAGE` 默认设为 `L_cn`。将它改为 `L_en` 可使用英文界面和英文星表名称。
+
 # OnStep Smart Hand Controller
 The SHC adds dedicated hand controller functionality to an OnStep or OnStepX telescope controller. 
 This firmware is designed to run on ESP32 (recommended) or Teensy3.2 or Teensy4.0 hardware.
