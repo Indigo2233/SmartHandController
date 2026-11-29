@@ -357,6 +357,7 @@ void UI::poll() {
       if (keyPad.f->wasPressed()) { onStepLx200.SetF(":B+#"); message.brief(L_FKEY_RETI_UP); }
     break;
 
+    #if SHC_ROTATOR == ON
     // rotator
     case 5:
       if (rotState == RS_STOPPED && keyPad.F->isDown()) { rotState = RS_CCW_SLOW; onStepLx200.SetF(":r1#:rc#:r<#"); buttonCommand = true; }
@@ -381,6 +382,9 @@ void UI::poll() {
       }
     break;
 
+    #endif
+
+    #if SHC_FOCUSER == ON
     // focusers
     case 6: case 7: case 8: case 9: case 10: case 11:
       #ifdef FOCUSER_ACCELERATE_DISABLE_ON
@@ -411,6 +415,8 @@ void UI::poll() {
         } else message.brief("?");
       }
     break;
+
+    #endif
 
     // auxiliary features
     case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:

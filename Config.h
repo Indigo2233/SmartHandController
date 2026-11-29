@@ -29,6 +29,10 @@
 // USER FEEDBACK -------------------------------------------------------------------------------------------------------------------
 #define UTILITY_LIGHT                 OFF //    OFF, n. Where n=0..255 (0..100%) activates feature sets default brightness.   Adjust
 
+// ONSTEP ACCESSORIES --------------------------------------------------------------------------------------------------------------
+#define SHC_FOCUSER                   OFF //    OFF, ON enables focuser detection and controls on the hand controller.      Option
+#define SHC_ROTATOR                   OFF //    OFF, ON enables rotator detection and controls on the hand controller.      Option
+
 // WEATHER SENSOR ------------------------------------------------------------------------------------------------------------------
 #define WEATHER                       OFF //    OFF, BME280 (I2C 0x77,) BME280_0x76, BMP280 (I2C 0x77,) BMP280_0x76           Option
                                           //         BME280 or BMP280 for temperature, pressure.  BME280 for humidity also.

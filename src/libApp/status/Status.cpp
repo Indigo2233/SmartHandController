@@ -214,9 +214,6 @@ Status::Errors Status::getError() {
 }
 
 void Status::scanAccessories(const char *version) {
-  // Probe once per connection. Optional devices may not reply at all.
-  constexpr long probeTimeoutMs = 350;
-  char out[80];
   char *minorStart;
   const long major = strtol(version, &minorStart, 10);
   onStepVersion = -1;
@@ -229,25 +226,35 @@ void Status::scanAccessories(const char *version) {
     }
   }
 
-  focuserCount = 0;
-  for (bool &present : focusers) present = false;
-  if (onStepVersion < 1000) {
-    focusers[0] = onStep.processCommand(":FA#", out, probeTimeoutMs) && out[0] == '1';
-    focusers[1] = onStep.processCommand(":fA#", out, probeTimeoutMs) && out[0] == '1';
-  } else if (!onStep.processCommand(":FA#", out, probeTimeoutMs) || out[0] != '0') {
-    char command[] = ":F1a#";
-    for (bool &present : focusers) {
-      present = onStep.processCommand(command, out, probeTimeoutMs) && out[0] == '1';
-      command[2]++;
-    }
-  }
-  for (bool present : focusers) {
-    if (present) focuserCount++;
-  }
+  #if SHC_FOCUSER == ON || SHC_ROTATOR == ON
+    // Probe once per connection. Optional devices may not reply at all.
+    constexpr long probeTimeoutMs = 350;
+    char out[80];
+  #endif
 
-  const bool hasReply = onStep.processCommand(":GX98#", out, probeTimeoutMs);
-  derotator = hasReply && out[0] == 'D';
-  rotator = derotator || (hasReply && out[0] == 'R');
+  #if SHC_FOCUSER == ON
+    focuserCount = 0;
+    for (bool &present : focusers) present = false;
+    if (onStepVersion < 1000) {
+      focusers[0] = onStep.processCommand(":FA#", out, probeTimeoutMs) && out[0] == '1';
+      focusers[1] = onStep.processCommand(":fA#", out, probeTimeoutMs) && out[0] == '1';
+    } else if (!onStep.processCommand(":FA#", out, probeTimeoutMs) || out[0] != '0') {
+      char command[] = ":F1a#";
+      for (bool &present : focusers) {
+        present = onStep.processCommand(command, out, probeTimeoutMs) && out[0] == '1';
+        command[2]++;
+      }
+    }
+    for (bool present : focusers) {
+      if (present) focuserCount++;
+    }
+  #endif
+
+  #if SHC_ROTATOR == ON
+    const bool hasReply = onStep.processCommand(":GX98#", out, probeTimeoutMs);
+    derotator = hasReply && out[0] == 'D';
+    rotator = derotator || (hasReply && out[0] == 'R');
+  #endif
 }
 
 float Status::getFocuserPosition() {
