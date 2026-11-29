@@ -96,16 +96,12 @@ MENU_RESULT UI::menuHome() {
       case 1:
         if (menuGotoHome() == MR_QUIT) return MR_QUIT;
         break;
-      case 2: {
-        const uint8_t choice = display->UserInterfaceSelectionList(&keyPad,
-          L_HOME_POSITION_REQUIRED "\n" L_HOME_RESET_WARNING, 1, L_CANCEL "\n" L_HOME_RESET);
-        if (choice == 2 &&
-            message.show(onStepLx200.Set(":hF#"))) {
+      case 2:
+        if (message.show(onStepLx200.Set(":hF#"))) {
           message.show(L_HOME_RESET, L_CMD_SENT, 1000);
           return MR_QUIT;
         }
         break;
-      }
       case 3:
         status.updateTel(true);
         if (!status.hasTelStatus || strlen(status.TelStatus) < 4) {

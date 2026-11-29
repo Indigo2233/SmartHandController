@@ -23,7 +23,6 @@
 #define L_VALUE "值"
 #define L_WITHIN "不超过"
 #define L_DISABLE "禁用"
-#define L_CANCEL "取消"
 #define L_CANCELED "已取消"
 #define L_CURRENT "当前"
 #define L_FAILED "失败"
@@ -116,8 +115,6 @@
 // Home settings
 #define L_HOME_SETTINGS "零位设置"
 #define L_HOME_RESET "重置零位"
-#define L_HOME_POSITION_REQUIRED "先移至物理零位"
-#define L_HOME_RESET_WARNING "将清除指向校准"
 #define L_HOME_STATUS "查看零位状态"
 #define L_HOME_AT_POSITION "已在零位"
 #define L_HOME_AWAY "未在零位"

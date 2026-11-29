@@ -23,7 +23,6 @@
 #define L_VALUE "Value"
 #define L_WITHIN "Within"
 #define L_DISABLE "Disable"
-#define L_CANCEL "Cancel"
 #define L_CANCELED "Canceled"
 #define L_CURRENT "Current"
 #define L_FAILED "Failed"
@@ -116,8 +115,6 @@
 // Home settings
 #define L_HOME_SETTINGS "Home settings"
 #define L_HOME_RESET "Reset home"
-#define L_HOME_POSITION_REQUIRED "Move to home first"
-#define L_HOME_RESET_WARNING "Clears alignment"
 #define L_HOME_STATUS "Home status"
 #define L_HOME_AT_POSITION "At home"
 #define L_HOME_AWAY "Away from home"

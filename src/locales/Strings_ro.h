@@ -27,7 +27,6 @@
 #define L_VALUE "Valoare"
 #define L_WITHIN "In"
 #define L_DISABLE "Dezactiv"
-#define L_CANCEL "Anuleaza"
 #define L_CANCELED "Anulat"
 #define L_CURRENT "Curent"
 #define L_FAILED "Esuat"
@@ -120,8 +119,6 @@
 // Home settings
 #define L_HOME_SETTINGS "Setari origine"
 #define L_HOME_RESET "Reset origine"
-#define L_HOME_POSITION_REQUIRED "Intai la origine"
-#define L_HOME_RESET_WARNING "Sterge alinierea"
 #define L_HOME_STATUS "Stare origine"
 #define L_HOME_AT_POSITION "La origine"
 #define L_HOME_AWAY "In afara originii"
