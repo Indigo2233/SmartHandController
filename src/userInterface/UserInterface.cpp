@@ -309,7 +309,7 @@ void UI::poll() {
   buttonCommand = false;
   if (status.align != Status::ALI_OFF) featureKeyMode = 1;
   switch (featureKeyMode) {
-    // adjust guide rate
+    // adjust manual movement rate
     case 1:
       if (keyPad.F->wasPressed()) { activeGuideRate--; message.brief(L_FKEY_GUIDE_DN); buttonCommand = true; } else
       if (keyPad.f->wasPressed()) { activeGuideRate++; message.brief(L_FKEY_GUIDE_UP); buttonCommand = true; }
@@ -973,11 +973,12 @@ queryOnStep:
     goto connectAgain;
   }
 
-  onStepLx200.Get(":GVN#", s);
+  const bool hasVersion = onStepLx200.Get(":GVN#", s) == CR_VALUE_GET;
 
   VF("MSG: Connect, found OnStep "); VL(s);
 
   initGuideCommands();
+  status.scanAccessories(hasVersion ? s : "");
 
   #if SERIAL_IP_MODE != OFF
     if (onStep.connectionMode == CM_WIFI) skipConnectionSelection = 3;

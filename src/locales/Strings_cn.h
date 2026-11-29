@@ -94,7 +94,7 @@
 // ----------------------- menu, main ----------------------
 
 // 功能键菜单
-#define L_FKEY_GUIDE_RATE "导星速率"
+#define L_FKEY_GUIDE_RATE "手动移动速率"
 #define L_FKEY_PULSE_GUIDE_RATE "脉冲导星速率"
 #define L_FKEY_UTILITY_LIGHT "辅助灯"
 #define L_FKEY_RETICLE "十字丝"
@@ -158,7 +158,7 @@
 // ---------------------- menu, mount ----------------------
 
 // 根菜单
-#define L_MOUNT_SPEED "指向速度"
+#define L_MOUNT_SPEED "自动指向速度"
 #define L_MOUNT_BL "回程间隙"
 #define L_MOUNT_LIMITS "限制"
 #define L_MOUNT_PIER "镜筒侧"
@@ -378,8 +378,8 @@
 #define L_LOST_MSG "已断开"
 #define L_SLEW_MSG1 "移动到目标"
 #define L_SLEW_MSG2 "已取消"
-#define L_FKEY_GUIDE_DN "降低导星速率"
-#define L_FKEY_GUIDE_UP "提高导星速率"
+#define L_FKEY_GUIDE_DN "降低移动速率"
+#define L_FKEY_GUIDE_UP "提高移动速率"
 #define L_FKEY_PGUIDE_DN "降低脉冲导星速率"
 #define L_FKEY_PGUIDE_UP "提高脉冲导星速率"
 #define L_FKEY_LAMP_DN "辅助灯调暗"

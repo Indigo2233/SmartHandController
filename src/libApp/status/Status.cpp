@@ -213,50 +213,41 @@ Status::Errors Status::getError() {
   return (Errors)(TelStatus[8] & 0b00001111);
 }
 
-int Status::getOnStepVersion() {
-  static bool processed = false;
-  static int version = -1, major, minor;
-  static char patch = 0;
-  if (!processed) {
-    char out[20], ver[20];
-    if (onStepLx200.Get(":GVN#", out) != CR_VALUE_GET || out[0] == 0 ) return -1;
-    strcpy(ver, out);
-    if (strlen(out) > 0) { patch = out[strlen(out) - 1]; out[strlen(out) - 1] = 0; }
-    char *s1 = strchr(out, '.');
-    if (s1 != NULL) { s1[0] = 0; s1++; major = atol(out); minor = atol(s1); }
-    if (major >= 0 || major <= 99 || minor >= 0 || minor <= 99 || patch >= 'a' || patch <= 'z') {
-      processed = true;
-      version = major * 100 + minor;
-    } else return -1;
-  }
-  return version;
-}
-
-bool Status::hasFocuser(int n) {
-  if (n < 0 || n > 5) return false;
-  static bool processed = false;
-  static bool focuser[6] = {false, false, false, false, false, false};
-  if (!processed) {
-    char out[40];
-    if (getOnStepVersion() < 1000) {
-      if ((onStepLx200.Get(":FA#", out) == CR_VALUE_GET)) focuser[0] = (out[0] == '1');
-      if ((onStepLx200.Get(":fA#", out) == CR_VALUE_GET)) focuser[1] = (out[0] == '1');
-    } else {
-      if ((onStepLx200.Get(":F1a#", out) == CR_VALUE_GET)) focuser[0] = (out[0] == '1');
-      if ((onStepLx200.Get(":F2a#", out) == CR_VALUE_GET)) focuser[1] = (out[0] == '1');
-      if ((onStepLx200.Get(":F3a#", out) == CR_VALUE_GET)) focuser[2] = (out[0] == '1');
-      if ((onStepLx200.Get(":F4a#", out) == CR_VALUE_GET)) focuser[3] = (out[0] == '1');
-      if ((onStepLx200.Get(":F5a#", out) == CR_VALUE_GET)) focuser[4] = (out[0] == '1');
-      if ((onStepLx200.Get(":F6a#", out) == CR_VALUE_GET)) focuser[5] = (out[0] == '1');
+void Status::scanAccessories(const char *version) {
+  // Probe once per connection. Optional devices may not reply at all.
+  constexpr long probeTimeoutMs = 350;
+  char out[80];
+  char *minorStart;
+  const long major = strtol(version, &minorStart, 10);
+  onStepVersion = -1;
+  if (minorStart != version && *minorStart == '.') {
+    const char *start = minorStart + 1;
+    char *end;
+    const long minor = strtol(start, &end, 10);
+    if (start != end && major >= 0 && major <= 99 && minor >= 0 && minor <= 99) {
+      onStepVersion = major * 100 + minor;
     }
-    for (int i = 0; i < 6; i++) { if (focuser[i]) focuserCount++; }
-    processed = true;
   }
-  return focuser[n];
-}
 
-int Status::getFocuserCount() {
-  return focuserCount;
+  focuserCount = 0;
+  for (bool &present : focusers) present = false;
+  if (onStepVersion < 1000) {
+    focusers[0] = onStep.processCommand(":FA#", out, probeTimeoutMs) && out[0] == '1';
+    focusers[1] = onStep.processCommand(":fA#", out, probeTimeoutMs) && out[0] == '1';
+  } else if (!onStep.processCommand(":FA#", out, probeTimeoutMs) || out[0] != '0') {
+    char command[] = ":F1a#";
+    for (bool &present : focusers) {
+      present = onStep.processCommand(command, out, probeTimeoutMs) && out[0] == '1';
+      command[2]++;
+    }
+  }
+  for (bool present : focusers) {
+    if (present) focuserCount++;
+  }
+
+  const bool hasReply = onStep.processCommand(":GX98#", out, probeTimeoutMs);
+  derotator = hasReply && out[0] == 'D';
+  rotator = derotator || (hasReply && out[0] == 'R');
 }
 
 float Status::getFocuserPosition() {
@@ -271,30 +262,6 @@ float Status::getFocuserPosition() {
     }
   }
   return position;
-}
-
-static int _rotator  = -1;
-static int _derotator  = -1;
-bool Status::hasRotator() {
-  if (_rotator == -1) {
-    char out[20];
-    if (onStepLx200.Get(":GX98#",out) == CR_VALUE_GET) {
-      _rotator = (out[0] == 'R');
-      _derotator = (out[0] == 'D'); if (_derotator) _rotator = true;
-    }
-  }
-  return (_rotator > 0);
-}
-
-bool Status::hasDeRotator() {
-  if (_rotator == -1) {
-    char out[20];
-    if (onStepLx200.Get(":GX98#",out) == CR_VALUE_GET) {
-      _rotator = (out[0] == 'R');
-      _derotator = (out[0] == 'D'); if (_derotator) _rotator = true;
-    }
-  }
-  return (_derotator > 0);
 }
 
 float Status::getRotatorPosition() {

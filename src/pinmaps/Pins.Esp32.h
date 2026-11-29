@@ -36,16 +36,32 @@
     #define B_PIN2             32  // S
     #endif
     #ifndef B_PIN3
-    #define B_PIN3             36  // E
+      #if ESP32_KEYPAD_JLC_SHC_Z == ON
+        #define B_PIN3         39  // E
+      #else
+        #define B_PIN3         36  // E
+      #endif
     #endif
     #ifndef B_PIN4
-    #define B_PIN4             34  // W
+      #if ESP32_KEYPAD_JLC_SHC_Z == ON
+        #define B_PIN4         35  // W
+      #else
+        #define B_PIN4         34  // W
+      #endif
     #endif
     #ifndef B_PIN5
-    #define B_PIN5             39  // F
+      #if ESP32_KEYPAD_JLC_SHC_Z == ON
+        #define B_PIN5         36  // F
+      #else
+        #define B_PIN5         39  // F
+      #endif
     #endif
     #ifndef B_PIN6
-    #define B_PIN6             35  // f
+      #if ESP32_KEYPAD_JLC_SHC_Z == ON
+        #define B_PIN6         34  // f
+      #else
+        #define B_PIN6         35  // f
+      #endif
     #endif
   #endif
 

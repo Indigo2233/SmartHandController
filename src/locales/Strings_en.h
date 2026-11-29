@@ -94,7 +94,7 @@
 // ----------------------- menu, main ----------------------
 
 // feature key menu
-#define L_FKEY_GUIDE_RATE "Guide Rate"
+#define L_FKEY_GUIDE_RATE "Manual Move Rate"
 #define L_FKEY_PULSE_GUIDE_RATE "Pulse Guide Rate"
 #define L_FKEY_UTILITY_LIGHT "Utility Light"
 #define L_FKEY_RETICLE "Reticle"
@@ -383,8 +383,8 @@
 #define L_LOST_MSG "Lost"
 #define L_SLEW_MSG1 "Slew to target"
 #define L_SLEW_MSG2 "canceled"
-#define L_FKEY_GUIDE_DN "Guide Slower"
-#define L_FKEY_GUIDE_UP "Guide Faster"
+#define L_FKEY_GUIDE_DN "Move Slower"
+#define L_FKEY_GUIDE_UP "Move Faster"
 #define L_FKEY_PGUIDE_DN "PGuide Slower"
 #define L_FKEY_PGUIDE_UP "PGuide Faster"
 #define L_FKEY_LAMP_DN "Util Dimmer"

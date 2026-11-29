@@ -98,7 +98,7 @@
 // ----------------------- menu, main ----------------------
 
 // feature key menu
-#define L_FKEY_GUIDE_RATE "Rata Ghidare"
+#define L_FKEY_GUIDE_RATE "Viteza Manuala"
 #define L_FKEY_PULSE_GUIDE_RATE "Rata Ghid. Puls"
 #define L_FKEY_UTILITY_LIGHT "Lumina Utilitara"
 #define L_FKEY_RETICLE "Reticul"
@@ -387,8 +387,8 @@
 #define L_LOST_MSG "Pierdut"
 #define L_SLEW_MSG1 "Miscare spre tinta"
 #define L_SLEW_MSG2 "anulata"
-#define L_FKEY_GUIDE_DN "Ghid Lent"
-#define L_FKEY_GUIDE_UP "Ghid Rapid"
+#define L_FKEY_GUIDE_DN "Miscare Lenta"
+#define L_FKEY_GUIDE_UP "Miscare Rapida"
 #define L_FKEY_PGUIDE_DN "PGhid Lent"
 #define L_FKEY_PGUIDE_UP "PGhid Rapid"
 #define L_FKEY_LAMP_DN "Util Slab"

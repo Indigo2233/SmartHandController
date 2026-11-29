@@ -40,6 +40,7 @@
 #define DISPLAY_CONTRAST_DEFAULT        1 //      1, Use 0 to 3 for Min, Low, High, Max respectively.                         Option
 
 // KEYPAD --------------------------------------------------------------------------------------------------------------------------
+#define ESP32_KEYPAD_JLC_SHC_Z         ON //     ON, OnStep_SHC_Z v1.0.3 GPIO layout. OFF uses the upstream ESP32 keypad layout.
 #define KEYPAD_JOYSTICK_ANALOG        OFF //    OFF, JS1 for Jerry's analog joystick                                          Option
 #define KEYPAD_JOYSTICK_HYSTERESIS    200 //    200, Sensitivity of joystick in ADC counts (larger is less sensitive)         Adjust
 

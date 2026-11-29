@@ -63,12 +63,13 @@ public:
   int getGuideRate();
   int getPulseGuideRate();
   Errors getError();
-  int getOnStepVersion();
-  bool hasFocuser(int n);
-  int getFocuserCount();
+  void scanAccessories(const char *version);
+  int getOnStepVersion() const { return onStepVersion; }
+  bool hasFocuser(int n) const { return n >= 0 && n < 6 && focusers[n]; }
+  int getFocuserCount() const { return focuserCount; }
   float getFocuserPosition();
-  bool hasRotator();
-  bool hasDeRotator();
+  bool hasRotator() const { return rotator; }
+  bool hasDeRotator() const { return derotator; }
   float getRotatorPosition();
   bool hasReticle();
   bool hasDateTime();
@@ -141,6 +142,10 @@ public:
   int backgroundCommandRate = FOREGROUND_CMD_RATE;
 
 private:
+  int onStepVersion = -1;
+  bool focusers[6] = {};
+  bool rotator = false;
+  bool derotator = false;
   int focuserCount = 0;
   int switchCount = 0;
 };
