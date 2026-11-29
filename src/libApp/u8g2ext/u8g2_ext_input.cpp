@@ -1,6 +1,7 @@
 
 #include "u8g2_ext_input.h"
 #include "u8g2_ext_event.h"
+#include "../../lib/tasks/OnTask.h"
 /*
 Copyright (c) 2018, 
 All rights reserved.
@@ -1013,7 +1014,78 @@ uint8_t ext_UserInterfaceInputValueDec(u8g2_t *u8g2, KeyPad *extPad, long *value
 
 uint8_t ext_UserInterfaceInputValueTime(u8g2_t *u8g2, KeyPad *extPad, long *value, bool hrs24)
 {
-  return ext_UserInterfaceInputValueDMS(u8g2, extPad, L_LOCAL_TIME, value, 0, hrs24 ? 86399:43199, 2, (char *)":", (char *)":", (char *)"", (char *)"", (char *)"", true);
+  constexpr long repeatDelayMs = 450;
+  constexpr long repeatIntervalMs = 80;
+  const uint8_t hourLimit = hrs24 ? 24 : 12;
+  const uint8_t limits[] = {hourLimit, 60, 60};
+  const long period = hourLimit * 3600L;
+  uint8_t fields[3];
+  gethms((*value % period + period) % period, fields[0], fields[1], fields[2]);
+  uint8_t selected = 0;
+  Button *repeatButton = nullptr;
+  long repeatAt = 0;
+
+  u8g2_SetFont(u8g2, LF_STANDARD);
+  u8g2_SetFontDirection(u8g2, 0);
+  u8g2_SetFontPosBaseline(u8g2);
+  const u8g2_uint_t width = u8g2_GetDisplayWidth(u8g2);
+  const u8g2_uint_t lineHeight = u8g2_GetAscentEx(u8g2) - u8g2_GetDescent(u8g2) + 4;
+  const u8g2_uint_t titleY = (u8g2_GetDisplayHeight(u8g2) - 3 * lineHeight) / 2 + u8g2_GetAscentEx(u8g2);
+  const u8g2_uint_t timeY = titleY + lineHeight;
+  const u8g2_uint_t timeX = (width - u8g2_GetUTF8Width(u8g2, "00:00:00")) / 2;
+
+  for (;;) {
+    u8g2_FirstPage(u8g2);
+    do {
+      u8g2_DrawUTF8Lines(u8g2, 0, titleY, width, lineHeight, L_LOCAL_TIME);
+      u8g2_uint_t x = timeX;
+      for (uint8_t i = 0; i < 3; i++) {
+        const uint8_t number = i == 0 && !hrs24 && fields[i] == 0 ? 12 : fields[i];
+        const u8g2_uint_t fieldWidth = u8g2_DrawUTF8(u8g2, x, timeY, u8x8_u8toa(number, 2));
+        if (i == selected) u8g2_DrawHLine(u8g2, x, timeY + 2, fieldWidth);
+        x += fieldWidth;
+        if (i < 2) x += u8g2_DrawUTF8(u8g2, x, timeY, ":");
+      }
+      u8g2_DrawUTF8Lines(u8g2, 0, timeY + lineHeight, width, lineHeight, "F/f <> N- S+ W " L_OK);
+    } while (u8g2_NextPage(u8g2));
+
+#ifdef U8G2_REF_MAN_PIC
+    return 0;
+#endif
+
+    for (;;) {
+      Y;
+      if (extPad->shift->wasClicked() || extPad->e->wasClicked()) return 0;
+      if (extPad->w->wasClicked()) {
+        *value = fields[0] * 3600L + fields[1] * 60L + fields[2];
+        return 1;
+      }
+
+      const bool previous = extPad->F->wasClicked();
+      if (previous || extPad->f->wasClicked()) {
+        selected = (selected + (previous ? 2 : 1)) % 3;
+        repeatButton = nullptr;
+        break;
+      }
+
+      Button *adjust = nullptr;
+      if (extPad->n->wasPressed()) adjust = extPad->n;
+      else if (extPad->s->wasPressed()) adjust = extPad->s;
+      if (adjust) {
+        repeatButton = adjust;
+        repeatAt = repeatDelayMs;
+      } else if (repeatButton && repeatButton->timeDown() >= repeatAt) {
+        adjust = repeatButton;
+        repeatAt = adjust->timeDown() + repeatIntervalMs;
+      }
+      if (adjust) {
+        const int delta = adjust == extPad->n ? -1 : 1;
+        const int limit = limits[selected];
+        fields[selected] = (fields[selected] + limit + delta) % limit;
+        break;
+      }
+    }
+  }
 }
 
 uint8_t ext_UserInterfaceInputValueLatitude(u8g2_t *u8g2, KeyPad *extPad, long *value)
