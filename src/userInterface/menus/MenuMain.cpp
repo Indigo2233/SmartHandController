@@ -97,8 +97,9 @@ MENU_RESULT UI::menuHome() {
         if (menuGotoHome() == MR_QUIT) return MR_QUIT;
         break;
       case 2: {
-        bool confirmed = false;
-        if (display->UserInterfaceInputValueBoolean(&keyPad, L_HOME_RESET "?\n" L_HOME_POSITION_REQUIRED "\n" L_HOME_RESET_WARNING, &confirmed) && confirmed &&
+        const uint8_t choice = display->UserInterfaceSelectionList(&keyPad,
+          L_HOME_POSITION_REQUIRED "\n" L_HOME_RESET_WARNING, 1, L_CANCEL "\n" L_HOME_RESET);
+        if (choice == 2 &&
             message.show(onStepLx200.Set(":hF#"))) {
           message.show(L_HOME_RESET, L_CMD_SENT, 1000);
           return MR_QUIT;
